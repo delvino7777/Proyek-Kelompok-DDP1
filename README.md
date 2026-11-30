@@ -6,12 +6,12 @@ Proyek Kelompok 4 (RAI_Kelompok4), Dasar-Dasar Pemrograman 1, Semester Gasal 202
 
 | Nama | NPM | GitHub |
 |---|---|---|
-| [Nama 1] | [NPM] | [username] |
+| Christian Delvino Budiman | 2606748105 | delvino7777 |
 | [Nama 2] | [NPM] | [username] |
 | [Nama 3] | [NPM] | [username] |
 
 ## Latar belakang
-[Ringkasan 1 paragraf dari dokumen rencana.]
+Usaha mikro, kecil, dan menengah (UMKM) di bidang kuliner sering mengambil keputusan membuka cabang baru berdasarkan intuisi dan pengalaman, bukan perhitungan yang terukur. Padahal membuka cabang membutuhkan modal awal yang besar dan biaya bulanan yang harus ditanggung sebelum cabang itu menghasilkan laba. Risikonya diperberat oleh dua hal yang sulit ditebak: seberapa ramai cabang baru dibanding outlet lama, dan harga bahan baku yang mudah naik turun, misalnya cabai yang harganya bisa melonjak dalam satu bulan dan langsung menggerus margin. Pemilik usaha biasanya hanya mengandalkan satu perkiraan angka, sehingga tidak tahu seberapa besar peluang rugi jika perkiraannya meleset. Karena itu, proyek ini membangun SIGAP (Simulasi Gerai dan Analisis Peluang), aplikasi Python yang memakai simulasi Monte Carlo untuk menguji ribuan kemungkinan kondisi cabang baru berdasarkan data penjualan, resep, dan riwayat harga bahan dari usaha yang sudah berjalan. Dengan cara ini, pemilik usaha mendapat gambaran peluang balik modal dan kondisi kas di skenario terburuk hingga terbaik, sehingga keputusan ekspansi dapat diambil dengan lebih sadar akan risikonya. SIGAP dimaksudkan sebagai alat bantu keputusan, bukan ramalan pasti.
 
 ## Cara instal
 ```bash
