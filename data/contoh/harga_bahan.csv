@@ -1,0 +1,185 @@
+tanggal,bahan,harga_per_kg
+2025-01-01,beras,14600
+2025-02-01,beras,14800
+2025-03-01,beras,15000
+2025-04-01,beras,15500
+2025-05-01,beras,15700
+2025-06-01,beras,15700
+2025-07-01,beras,15200
+2025-08-01,beras,15200
+2025-09-01,beras,14500
+2025-10-01,beras,14500
+2025-11-01,beras,14800
+2025-12-01,beras,15400
+2026-01-01,beras,15200
+2026-02-01,beras,15400
+2026-03-01,beras,15400
+2026-04-01,beras,15500
+2026-05-01,beras,15500
+2026-06-01,beras,15800
+2026-07-01,beras,15900
+2026-08-01,beras,16300
+2026-09-01,beras,16400
+2026-10-01,beras,16200
+2026-11-01,beras,15900
+2025-01-01,daging ayam ras,38600
+2025-02-01,daging ayam ras,37600
+2025-03-01,daging ayam ras,37800
+2025-04-01,daging ayam ras,39200
+2025-05-01,daging ayam ras,35500
+2025-06-01,daging ayam ras,37400
+2025-07-01,daging ayam ras,33700
+2025-08-01,daging ayam ras,34500
+2025-09-01,daging ayam ras,40100
+2025-10-01,daging ayam ras,42900
+2025-11-01,daging ayam ras,40500
+2025-12-01,daging ayam ras,37300
+2026-01-01,daging ayam ras,39600
+2026-02-01,daging ayam ras,41900
+2026-03-01,daging ayam ras,39200
+2026-04-01,daging ayam ras,41500
+2026-05-01,daging ayam ras,41100
+2026-06-01,daging ayam ras,43100
+2026-07-01,daging ayam ras,46100
+2026-08-01,daging ayam ras,43300
+2026-09-01,daging ayam ras,42100
+2026-10-01,daging ayam ras,45500
+2026-11-01,daging ayam ras,48500
+2025-01-01,cabai rawit merah,39300
+2025-02-01,cabai rawit merah,34800
+2025-03-01,cabai rawit merah,36800
+2025-04-01,cabai rawit merah,46400
+2025-05-01,cabai rawit merah,44800
+2025-06-01,cabai rawit merah,64100
+2025-07-01,cabai rawit merah,76700
+2025-08-01,cabai rawit merah,87700
+2025-09-01,cabai rawit merah,103900
+2025-10-01,cabai rawit merah,99400
+2025-11-01,cabai rawit merah,82600
+2025-12-01,cabai rawit merah,53800
+2026-01-01,cabai rawit merah,52400
+2026-02-01,cabai rawit merah,44100
+2026-03-01,cabai rawit merah,35200
+2026-04-01,cabai rawit merah,30300
+2026-05-01,cabai rawit merah,30300
+2026-06-01,cabai rawit merah,51400
+2026-07-01,cabai rawit merah,48500
+2026-08-01,cabai rawit merah,120000
+2026-09-01,cabai rawit merah,82000
+2026-10-01,cabai rawit merah,68000
+2026-11-01,cabai rawit merah,61000
+2025-01-01,cabai merah keriting,58000
+2025-02-01,cabai merah keriting,57900
+2025-03-01,cabai merah keriting,62900
+2025-04-01,cabai merah keriting,42400
+2025-05-01,cabai merah keriting,54500
+2025-06-01,cabai merah keriting,56800
+2025-07-01,cabai merah keriting,45600
+2025-08-01,cabai merah keriting,50500
+2025-09-01,cabai merah keriting,51200
+2025-10-01,cabai merah keriting,57500
+2025-11-01,cabai merah keriting,58700
+2025-12-01,cabai merah keriting,52600
+2026-01-01,cabai merah keriting,40500
+2026-02-01,cabai merah keriting,49100
+2026-03-01,cabai merah keriting,45500
+2026-04-01,cabai merah keriting,48300
+2026-05-01,cabai merah keriting,36100
+2026-06-01,cabai merah keriting,30500
+2026-07-01,cabai merah keriting,26400
+2026-08-01,cabai merah keriting,31400
+2026-09-01,cabai merah keriting,28900
+2026-10-01,cabai merah keriting,30600
+2026-11-01,cabai merah keriting,39000
+2025-01-01,telur ayam ras,32200
+2025-02-01,telur ayam ras,31900
+2025-03-01,telur ayam ras,30800
+2025-04-01,telur ayam ras,28300
+2025-05-01,telur ayam ras,27100
+2025-06-01,telur ayam ras,24500
+2025-07-01,telur ayam ras,22400
+2025-08-01,telur ayam ras,24300
+2025-09-01,telur ayam ras,23200
+2025-10-01,telur ayam ras,24900
+2025-11-01,telur ayam ras,24700
+2025-12-01,telur ayam ras,24900
+2026-01-01,telur ayam ras,24700
+2026-02-01,telur ayam ras,23800
+2026-03-01,telur ayam ras,26100
+2026-04-01,telur ayam ras,25600
+2026-05-01,telur ayam ras,27300
+2026-06-01,telur ayam ras,29100
+2026-07-01,telur ayam ras,27900
+2026-08-01,telur ayam ras,30900
+2026-09-01,telur ayam ras,29700
+2026-10-01,telur ayam ras,29500
+2026-11-01,telur ayam ras,27500
+2025-01-01,minyak goreng,17800
+2025-02-01,minyak goreng,18400
+2025-03-01,minyak goreng,19000
+2025-04-01,minyak goreng,19300
+2025-05-01,minyak goreng,19600
+2025-06-01,minyak goreng,19100
+2025-07-01,minyak goreng,19900
+2025-08-01,minyak goreng,19900
+2025-09-01,minyak goreng,19800
+2025-10-01,minyak goreng,19400
+2025-11-01,minyak goreng,19200
+2025-12-01,minyak goreng,19000
+2026-01-01,minyak goreng,19400
+2026-02-01,minyak goreng,19100
+2026-03-01,minyak goreng,19300
+2026-04-01,minyak goreng,19900
+2026-05-01,minyak goreng,20600
+2026-06-01,minyak goreng,19900
+2026-07-01,minyak goreng,18800
+2026-08-01,minyak goreng,18700
+2026-09-01,minyak goreng,18200
+2026-10-01,minyak goreng,18300
+2026-11-01,minyak goreng,18700
+2025-01-01,gula pasir,18400
+2025-02-01,gula pasir,18500
+2025-03-01,gula pasir,18300
+2025-04-01,gula pasir,18400
+2025-05-01,gula pasir,18100
+2025-06-01,gula pasir,19000
+2025-07-01,gula pasir,18500
+2025-08-01,gula pasir,18200
+2025-09-01,gula pasir,17700
+2025-10-01,gula pasir,17600
+2025-11-01,gula pasir,18100
+2025-12-01,gula pasir,18100
+2026-01-01,gula pasir,18100
+2026-02-01,gula pasir,18700
+2026-03-01,gula pasir,18800
+2026-04-01,gula pasir,18500
+2026-05-01,gula pasir,18600
+2026-06-01,gula pasir,18600
+2026-07-01,gula pasir,19100
+2026-08-01,gula pasir,19100
+2026-09-01,gula pasir,19800
+2026-10-01,gula pasir,19800
+2026-11-01,gula pasir,20400
+2025-01-01,teh,88800
+2025-02-01,teh,89900
+2025-03-01,teh,89800
+2025-04-01,teh,92300
+2025-05-01,teh,92400
+2025-06-01,teh,92900
+2025-07-01,teh,95100
+2025-08-01,teh,95100
+2025-09-01,teh,96000
+2025-10-01,teh,95500
+2025-11-01,teh,97000
+2025-12-01,teh,96300
+2026-01-01,teh,96400
+2026-02-01,teh,97000
+2026-03-01,teh,96200
+2026-04-01,teh,97100
+2026-05-01,teh,98800
+2026-06-01,teh,100400
+2026-07-01,teh,102500
+2026-08-01,teh,104800
+2026-09-01,teh,104600
+2026-10-01,teh,105800
+2026-11-01,teh,104800
