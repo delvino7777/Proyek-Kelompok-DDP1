@@ -1,3 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Editor dan sistem
+.vscode/
+.idea/
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Data asli dari wawancara (jangan dipublikasikan tanpa izin pemilik usaha)
+data/asli/
 __pycache__/
 .pytest_cache/
 venv/
