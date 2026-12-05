@@ -1,0 +1,8 @@
+komponen,jenis,nilai
+Renovasi dan peralatan,modal_awal,45000000
+Deposit sewa,modal_awal,12000000
+Stok awal,modal_awal,3000000
+Sewa tempat,bulanan,3500000
+Gaji karyawan (2 orang),bulanan,4400000
+"Listrik, air, gas",bulanan,1500000
+Lain-lain,bulanan,500000
