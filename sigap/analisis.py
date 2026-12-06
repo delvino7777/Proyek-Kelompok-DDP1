@@ -40,7 +40,7 @@ def _persen_ke_bawah(peluang: float) -> int:
     return int(np.floor(peluang * 100 + 1e-9))
 
 
-def _format_bulan(bulan: float) -> str:
+def format_bulan(bulan: float) -> str:
     """Tulis nomor bulan: 12.0 menjadi '12', 10.5 menjadi '10,5'."""
     if float(bulan).is_integer():
         return str(int(bulan))
@@ -53,7 +53,7 @@ def _susun_penjelasan(peluang: float, median_bulan: float | None, n_bulan: int) 
         return f"Tidak ada skenario yang balik modal dalam {n_bulan} bulan."
     return (
         f"Dalam {_persen_ke_bawah(peluang)}% skenario cabang balik modal dalam "
-        f"{n_bulan} bulan, umumnya (median) di bulan ke-{_format_bulan(median_bulan)}."
+        f"{n_bulan} bulan, umumnya (median) di bulan ke-{format_bulan(median_bulan)}."
     )
 
 
