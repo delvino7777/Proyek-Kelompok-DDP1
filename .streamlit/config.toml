@@ -1,0 +1,37 @@
+# Tema tampilan SIGAP: arah desain A "Kaca Langit" (terang, biru, lapang).
+# File ini dibaca otomatis oleh Streamlit saat aplikasi dijalankan.
+# Warna diambil dari panduan desain tim (Pakem Warna DDP).
+
+[theme]
+base = "light"                       # selalu terang, tidak ikut mode gelap laptop
+primaryColor = "#1559eb"             # biru utama: tombol, slider, tautan
+backgroundColor = "#f4f7fb"          # latar halaman, biru keabu-abuan sangat muda
+secondaryBackgroundColor = "#eef4ff" # latar kolom isian dan bagian sekunder
+textColor = "#0a1a42"                # teks utama, biru tua hampir hitam
+borderColor = "#d5deea"              # garis tepi tipis
+
+# Font Poppins dari Google Fonts, ketebalan paling tebal 600
+font = "Poppins:https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap, sans-serif"
+headingFontWeights = 600
+metricValueFontWeight = 600
+baseRadius = "16px"                  # sudut membulat
+buttonRadius = "14px"
+
+# Warna kartu kesimpulan (st.success / st.warning / st.error)
+greenColor = "#0f7a4a"               # Layak
+greenBackgroundColor = "#e2f6eb"
+greenTextColor = "#0f7a4a"
+yellowColor = "#975a00"              # Pikir ulang
+yellowBackgroundColor = "#fff2d9"
+yellowTextColor = "#975a00"
+redColor = "#c62a3a"                 # Belum layak
+redBackgroundColor = "#fde8ea"
+redTextColor = "#a3202e"
+
+# Tabel data
+dataframeHeaderBackgroundColor = "#f4f7fb"
+dataframeBorderColor = "#e8edf5"
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+textColor = "#0a1a42"

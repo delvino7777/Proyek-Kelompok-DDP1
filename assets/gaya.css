@@ -1,0 +1,123 @@
+/* Gaya tampilan SIGAP, arah desain A "Kaca Langit".
+   Warna dasar dan font sudah diatur di .streamlit/config.toml.
+   File ini menambah hal yang tidak bisa diatur lewat config:
+   cahaya di latar, panel samping dari kaca, kartu putih, dan bayangan.
+
+   Cara membacanya: "[data-testid=...]" adalah nama bagian halaman
+   yang dibuat Streamlit, misalnya stSidebar = panel samping,
+   stMetric = kotak angka ringkas. */
+
+/* ---------- Warna yang dipakai berulang ---------- */
+:root {
+  --sigap-ink: #0a1a42;            /* teks utama */
+  --sigap-ink-2: #4c5c75;          /* teks keterangan */
+  --sigap-garis: rgba(213, 222, 234, .7);
+  --sigap-primer: #1559eb;
+  --sigap-kartu-bayang: 0 1px 2px rgba(10, 26, 66, .05), 0 18px 40px -20px rgba(10, 26, 66, .22);
+  --sigap-kaca-bayang: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(10, 26, 66, .06),
+                       0 12px 32px -8px rgba(10, 26, 66, .18);
+}
+
+/* ---------- Latar: cahaya biru, aqua, dan emas yang lembut ---------- */
+.stApp {
+  background:
+    radial-gradient(640px 640px at -5% -10%, rgba(127, 176, 255, .55), transparent 70%),
+    radial-gradient(560px 560px at 105% 45%, rgba(142, 234, 248, .45), transparent 70%),
+    radial-gradient(300px 300px at 78% -6%, rgba(246, 226, 172, .6), transparent 70%),
+    radial-gradient(520px 520px at 40% 115%, rgba(186, 211, 255, .5), transparent 70%),
+    #f4f7fb;
+  background-attachment: fixed;
+}
+
+/* Bilah atas Streamlit dibuat tembus pandang supaya latar terlihat */
+[data-testid="stHeader"] {
+  background: transparent;
+}
+
+/* ---------- Panel samping: kaca tebal yang melayang ---------- */
+[data-testid="stSidebar"] {
+  background: transparent;
+  border-right: none;
+}
+[data-testid="stSidebar"] > div:first-child {
+  margin: 16px 0 16px 16px;
+  height: calc(100vh - 32px);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: var(--sigap-kaca-bayang);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+}
+
+/* ---------- Judul halaman ---------- */
+h1 {
+  letter-spacing: -.03em;
+}
+
+/* ---------- Kartu putih: angka ringkas, grafik, dan tabel data ---------- */
+[data-testid="stMetric"],
+[data-testid="stPlotlyChart"],
+[data-testid="stExpander"] details {
+  background: #ffffff;
+  border: 1px solid var(--sigap-garis);
+  border-radius: 24px;
+  box-shadow: var(--sigap-kartu-bayang);
+}
+[data-testid="stMetric"] {
+  padding: 18px 20px;
+  height: 100%;
+}
+[data-testid="stPlotlyChart"] {
+  padding: 16px 12px 8px;
+}
+
+/* Label angka ringkas boleh turun ke baris kedua, tidak terpotong "..." */
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] * {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  color: var(--sigap-ink-2);
+}
+/* Angka ringkas: ukurannya menyesuaikan lebar layar (clamp = paling kecil, ideal, paling besar),
+   dan boleh turun baris supaya tidak terpotong di layar laptop. */
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] * {
+  font-size: clamp(1.3rem, 1.75vw, 2rem) !important;
+  line-height: 1.2;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+[data-testid="stMetricValue"] {
+  letter-spacing: -.02em;
+  color: var(--sigap-ink);
+}
+
+/* ---------- Kartu kesimpulan (Layak / Pikir ulang / Belum layak) ---------- */
+[data-testid="stAlert"] > div {
+  border-radius: 24px;
+  padding: 22px 26px;
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: var(--sigap-kaca-bayang);
+}
+[data-testid="stAlert"] h3 {
+  letter-spacing: -.02em;
+}
+
+/* ---------- Tombol utama: biru dengan bayangan biru ---------- */
+[data-testid="stBaseButton-primary"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 12px 26px -12px rgba(21, 89, 235, .8);
+  font-weight: 600;
+}
+
+/* Kalau pengguna meminta tampilan tanpa efek tembus pandang (pengaturan aksesibilitas),
+   panel samping dibuat putih polos. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-testid="stSidebar"] > div:first-child {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
