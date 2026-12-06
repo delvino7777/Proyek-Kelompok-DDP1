@@ -17,6 +17,7 @@ from sigap.model import AsumsiSimulasi, DataUsaha
 from sigap.simulasi import jalankan_simulasi
 
 FOLDER_CONTOH = Path(__file__).parent / "data" / "contoh"
+FILE_GAYA = Path(__file__).parent / "assets" / "gaya.css"     # desain arah A (Kaca Langit)
 
 # Lima file CSV; urutannya sama dengan argumen muat_data_usaha().
 BERKAS_CSV = [
@@ -38,6 +39,11 @@ TAMPILAN_KESIMPULAN = {
 def _ribuan(angka: int) -> str:
     """10000 -> '10.000'."""
     return f"{angka:,}".replace(",", ".")
+
+
+def _pasang_gaya() -> None:
+    """Muat CSS desain dari assets/gaya.css ke halaman (hanya tampilan, tanpa hitungan)."""
+    st.html(f"<style>{FILE_GAYA.read_text(encoding='utf-8')}</style>")
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +149,7 @@ def _tampilkan_data(data: DataUsaha) -> None:
 # ---------------------------------------------------------------------------
 
 st.set_page_config(page_title="SIGAP", page_icon="📊", layout="wide")
+_pasang_gaya()
 st.title("SIGAP: Simulasi Gerai dan Analisis Peluang")
 st.write("Menilai apakah membuka cabang baru layak, dengan simulasi Monte Carlo.")
 
