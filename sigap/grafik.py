@@ -8,10 +8,17 @@ from sigap.model import HasilSimulasi
 
 JUTA = 1_000_000          # sumbu uang ditampilkan dalam Rp juta
 
-WARNA_GARIS = "#1f5fa8"
-WARNA_PITA_TERANG = "rgba(31, 95, 168, 0.18)"   # p5-p25 dan p75-p95
-WARNA_PITA_GELAP = "rgba(31, 95, 168, 0.40)"    # p25-p75
-WARNA_BALIK_MODAL = "#b23b3b"
+# Warna mengikuti desain arah A "Kaca Langit" (lihat assets/gaya.css).
+WARNA_GARIS = "#1559eb"                          # garis median dan batang histogram
+WARNA_PITA_TERANG = "rgba(140, 182, 255, 0.32)"  # p5-p25 dan p75-p95
+WARNA_PITA_GELAP = "rgba(47, 114, 255, 0.34)"    # p25-p75
+WARNA_BALIK_MODAL = "#a8830f"                    # garis Rp0: emas, supaya menonjol tapi tidak terbaca "bahaya"
+WARNA_TEKS_BALIK_MODAL = "#7d5f00"               # emas tua, supaya tulisan "balik modal" mudah dibaca
+WARNA_BATANG = "#5b93ff"
+WARNA_TEKS = "#4c5c75"
+WARNA_JUDUL = "#0a1a42"
+WARNA_GRID = "#e8edf5"
+FONT = "Poppins, sans-serif"
 
 
 # ---------------------------------------------------------------------------
@@ -40,6 +47,18 @@ def format_persen(peluang: float) -> str:
 # ---------------------------------------------------------------------------
 # Grafik
 # ---------------------------------------------------------------------------
+
+def _gaya_dasar(fig: go.Figure) -> None:
+    """Gaya yang sama untuk semua grafik: latar transparan, font Poppins, garis bantu tipis."""
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family=FONT, color=WARNA_TEKS),
+        title_font=dict(family=FONT, color=WARNA_JUDUL, size=18),
+    )
+    fig.update_xaxes(gridcolor=WARNA_GRID, zeroline=False)
+    fig.update_yaxes(gridcolor=WARNA_GRID, zeroline=False)
+
 
 def _garis_persentil(pita: pd.DataFrame, kolom: str, nama: str, warna_isi: str | None) -> go.Scatter:
     """Satu garis persentil. Jika warna_isi ada, ruang di bawahnya sampai garis sebelumnya diwarnai."""
@@ -71,8 +90,8 @@ def grafik_kipas(pita: pd.DataFrame) -> go.Figure:
         line_dash="dash",
         line_color=WARNA_BALIK_MODAL,
         annotation_text="balik modal",
-        annotation_position="bottom right",
-        annotation_font_color=WARNA_BALIK_MODAL,
+        annotation_position="top left",               # di kiri atas garis, supaya tidak terpotong
+        annotation_font_color=WARNA_TEKS_BALIK_MODAL,
     )
     fig.update_layout(
         title="Kas kumulatif per bulan<br><sup>Pita gelap: separuh skenario (p25-p75). "
@@ -83,6 +102,7 @@ def grafik_kipas(pita: pd.DataFrame) -> go.Figure:
         showlegend=False,
         margin=dict(t=90),
     )
+    _gaya_dasar(fig)
     return fig
 
 
@@ -93,7 +113,7 @@ def histogram_kas_akhir(hasil: HasilSimulasi) -> go.Figure:
         go.Histogram(
             x=kas_akhir,
             nbinsx=40,
-            marker_color=WARNA_GARIS,
+            marker_color=WARNA_BATANG,
             hovertemplate="Kas %{x} juta<br>%{y} skenario<extra></extra>",
         )
     )
@@ -102,7 +122,7 @@ def histogram_kas_akhir(hasil: HasilSimulasi) -> go.Figure:
         line_dash="dash",
         line_color=WARNA_BALIK_MODAL,
         annotation_text="balik modal",
-        annotation_font_color=WARNA_BALIK_MODAL,
+        annotation_font_color=WARNA_TEKS_BALIK_MODAL,
     )
     fig.update_layout(
         title="Sebaran kas di bulan terakhir",
@@ -110,4 +130,5 @@ def histogram_kas_akhir(hasil: HasilSimulasi) -> go.Figure:
         yaxis_title="Jumlah skenario",
         bargap=0.05,
     )
+    _gaya_dasar(fig)
     return fig
