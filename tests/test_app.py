@@ -70,3 +70,15 @@ def test_unggah_csv_tanpa_file_menampilkan_petunjuk():
     assert not at.exception
     assert any("Unggah kelima file CSV" in info.value for info in at.info)
     assert len(at.metric) == 0
+
+
+def test_uji_skenario_tampil_setelah_simulasi():
+    at = _buka()
+    at.select_slider(key="n_skenario").set_value(1_000)
+    at.button(key="jalankan").click().run()
+    at.button(key="uji_skenario").click().run()
+    assert not at.exception
+
+    tabel = at.dataframe[0].value                           # tabel uji skenario muncul paling atas
+    assert list(tabel["Skenario"]) == ["Normal", "Cabai naik 2x", "Penjualan turun 30%", "Biaya bulanan naik 15%"]
+    assert tabel["Peluang balik modal"][0] == at.metric[0].value   # baris Normal = hasil utama

@@ -15,6 +15,7 @@ from sigap.data_loader import muat_data_contoh, muat_data_usaha
 from sigap.grafik import format_persen, format_rupiah, grafik_kipas, histogram_kas_akhir
 from sigap.model import AsumsiSimulasi, DataUsaha
 from sigap.simulasi import jalankan_simulasi
+from sigap.skenario import jalankan_uji_skenario, tabel_perbandingan
 
 FOLDER_CONTOH = Path(__file__).parent / "data" / "contoh"
 FILE_GAYA = Path(__file__).parent / "assets" / "gaya.css"     # desain arah A (Kaca Langit)
@@ -119,6 +120,34 @@ def _tampilkan_hasil(sim: dict) -> None:
     )
 
 
+def _tampilkan_uji_skenario(data: DataUsaha, asumsi: AsumsiSimulasi) -> None:
+    """Bagian uji skenario (spesifikasi bagian 8). Hitungannya ada di sigap/skenario.py."""
+    st.subheader("Uji skenario")
+    st.write(
+        "Bagaimana kalau kondisinya memburuk? Simulasi diulang dengan pengacakan yang sama, "
+        "hanya satu hal yang diubah, supaya perbedaannya murni karena perubahan itu."
+    )
+    if st.button("Jalankan uji skenario", key="uji_skenario"):
+        with st.spinner("Menjalankan uji skenario..."):
+            st.session_state["uji"] = tabel_perbandingan(jalankan_uji_skenario(data, asumsi))
+
+    if "uji" in st.session_state:
+        tabel = st.session_state["uji"].copy()
+        # Angka mentah diubah ke format yang mudah dibaca, hanya untuk tampilan.
+        tabel["Peluang balik modal"] = [format_persen(p) for p in tabel["Peluang balik modal"]]
+        tabel["Median bulan balik modal"] = [
+            "Tidak ada" if pd.isna(m) else f"Bulan ke-{format_bulan(m)}"
+            for m in tabel["Median bulan balik modal"]
+        ]
+        tabel["Kas akhir p50"] = [format_rupiah(k) for k in tabel["Kas akhir p50"]]
+        st.dataframe(tabel, hide_index=True)
+        st.caption(
+            "Baris Normal sama dengan hasil di atas. Cabai naik 2x: harga semua jenis cabai dikali 2. "
+            "Penjualan turun 30%: porsi terjual dikali 0,7. Biaya bulanan naik 15%: sewa, gaji, dan "
+            "biaya tetap lain dikali 1,15."
+        )
+
+
 def _tampilkan_data(data: DataUsaha) -> None:
     with st.expander("Data yang dipakai"):
         st.write(
@@ -197,6 +226,7 @@ if jalankan:
         hasil = jalankan_simulasi(data, asumsi)
         # Disimpan di session_state supaya tidak hilang saat pengaturan di sidebar digeser.
         st.session_state["simulasi"] = {
+            "asumsi": asumsi,                   # dipakai ulang oleh uji skenario
             "hasil": hasil,
             "ringkasan": ringkas(hasil),
             "pita": pita_kas(hasil),
@@ -205,9 +235,11 @@ if jalankan:
                 f"{persen_min}%-{persen_max}% dari outlet lama ({sumber.lower()})."
             ),
         }
+        st.session_state.pop("uji", None)       # hasil uji skenario lama tidak berlaku lagi
 
 if "simulasi" in st.session_state:
     _tampilkan_hasil(st.session_state["simulasi"])
+    _tampilkan_uji_skenario(data, st.session_state["simulasi"]["asumsi"])
 else:
     st.info("Atur asumsi di sidebar, lalu tekan **Jalankan Simulasi**.")
 
