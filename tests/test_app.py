@@ -1,10 +1,17 @@
-"""Tes asap untuk app.py memakai AppTest bawaan Streamlit (tanpa membuka browser)."""
+"""Tes asap untuk app.py memakai AppTest bawaan Streamlit (tanpa membuka browser).
+
+Tes ini menelusuri alur halaman seperti pengguna: pembuka, unggah, data,
+proses, hasil (empat tab), juga jalur galat saat file yang diunggah rusak.
+"""
 
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-APP = str(Path(__file__).parent.parent / "app.py")
+AKAR = Path(__file__).parent.parent
+APP = str(AKAR / "app.py")
+FOLDER_CONTOH = AKAR / "data" / "contoh"
+NAMA_FILE = ["penjualan_harian.csv", "menu.csv", "resep.csv", "harga_bahan.csv", "biaya_cabang.csv"]
 
 
 def _buka() -> AppTest:
@@ -13,72 +20,144 @@ def _buka() -> AppTest:
     return at
 
 
-def test_halaman_awal_tampil_tanpa_error():
+def _teks_halaman(at: AppTest) -> str:
+    """Gabungan semua teks markdown di halaman, untuk dicari isinya."""
+    return " ".join(m.value for m in at.markdown)
+
+
+def _file_contoh() -> list[tuple[str, bytes, str]]:
+    return [(nama, (FOLDER_CONTOH / nama).read_bytes(), "text/csv") for nama in NAMA_FILE]
+
+
+def _sampai_halaman_data(at: AppTest) -> AppTest:
+    at.button(key="biru_mulai").click().run()           # pembuka -> unggah
+    at.button(key="biru_contoh").click().run()          # pakai data contoh -> data
+    return at
+
+
+def _sampai_halaman_hasil(at: AppTest) -> AppTest:
+    _sampai_halaman_data(at)
+    at.segmented_control(key="n_skenario").set_value(1_000).run()   # lebih cepat untuk tes
+    at.button(key="putih_jalankan").click().run()       # data -> proses
+    at.button(key="putih_lihat").click().run()          # proses -> hasil
+    return at
+
+
+def test_halaman_pembuka_tampil_tanpa_error():
     at = _buka()
     assert not at.exception
-    assert at.title[0].value.startswith("SIGAP")
-    assert at.button(key="jalankan").label == "Jalankan Simulasi"
-    assert len(at.metric) == 0                              # belum ada hasil
-    assert any("Jalankan Simulasi" in info.value for info in at.info)   # petunjuk awal
+    assert at.session_state["halaman"] == "pembuka"
+    assert at.button(key="biru_mulai").label == "Mulai sekarang"
+    assert "Ukur kelayakan cabang baru" in _teks_halaman(at)
 
 
-def test_jalankan_simulasi_dengan_data_contoh():
-    at = _buka()
-    at.select_slider(key="n_skenario").set_value(1_000)     # lebih cepat untuk tes
-    at.button(key="jalankan").click().run()
+def test_alur_data_contoh_sampai_hasil():
+    at = _sampai_halaman_data(_buka())
     assert not at.exception
+    assert at.session_state["halaman"] == "data"
+    assert "Memakai data contoh" in _teks_halaman(at)
 
-    # Kartu kesimpulan: data contoh dengan asumsi bawaan (50%-90%) berstatus "Layak".
-    assert len(at.success) == 1
-    assert "Layak" in at.success[0].value
-    assert "median" in at.success[0].value
-
-    labels = [m.label for m in at.metric]
-    assert labels == [
-        "Peluang balik modal",
-        "Perkiraan bulan balik modal",
-        "Kas akhir skenario buruk (p5)",
-        "Kas akhir skenario tengah (p50)",
-    ]
-    assert at.metric[0].value.endswith("%")
-    assert at.metric[2].value.endswith("juta")
-
-
-def test_hasil_tetap_tampil_saat_slider_digeser():
-    at = _buka()
-    at.select_slider(key="n_skenario").set_value(1_000)
-    at.button(key="jalankan").click().run()
-    at.slider(key="performa").set_value((60, 80)).run()     # digeser, tombol belum ditekan lagi
+    at.segmented_control(key="n_skenario").set_value(1_000).run()
+    at.button(key="putih_jalankan").click().run()
     assert not at.exception
-    assert len(at.metric) == 4                              # hasil lama masih ada
+    assert at.session_state["halaman"] == "proses"
+    assert at.session_state["hasil"] is not None        # hasil sudah dihitung sebelum animasi
+
+    at.button(key="putih_lihat").click().run()
+    assert not at.exception
+    assert at.session_state["halaman"] == "hasil"
+    # Data contoh dengan asumsi bawaan (50%-90%, 24 bulan) berstatus "Layak".
+    assert "Cabang baru layak dibuka" in _teks_halaman(at)
+
+
+def test_batalkan_di_halaman_proses_kembali_ke_data():
+    at = _sampai_halaman_data(_buka())
+    at.button(key="putih_jalankan").click().run()
+    at.button(key="garis_batal").click().run()
+    assert not at.exception
+    assert at.session_state["halaman"] == "data"
+    assert at.session_state["hasil"] is None
+
+
+def test_keempat_tab_hasil_tampil_tanpa_error():
+    at = _sampai_halaman_hasil(_buka())
+    harapan = {
+        "Uji skenario": "Cabai naik 2x",
+        "Faktor berpengaruh": "Penjualan cabang",
+        "Cara kerja": "Rumus inti per bulan",
+        "Ringkasan": "Kas akhir, dari buruk sampai baik",
+    }
+    for tab, teks in harapan.items():
+        at.segmented_control(key="tab_hasil").set_value(tab).run()
+        assert not at.exception, tab
+        assert teks in _teks_halaman(at), tab
+
+
+def test_asumsi_diubah_menandai_hasil_lama():
+    at = _sampai_halaman_hasil(_buka())
+    assert "Asumsi sudah diubah" not in _teks_halaman(at)
+
+    at.segmented_control(key="n_bulan").set_value(12).run()   # diubah, belum dijalankan ulang
+    assert not at.exception
+    assert "Asumsi sudah diubah" in _teks_halaman(at)
+    assert at.button(key="putih_ulang").label == "Jalankan ulang"
+
+    at.button(key="putih_ulang").click().run()
+    assert not at.exception
+    assert "Asumsi sudah diubah" not in _teks_halaman(at)
+    assert at.session_state["hasil"]["asumsi"].n_bulan == 12
 
 
 def test_performa_rendah_menghasilkan_kesimpulan_lain():
-    at = _buka()
-    at.select_slider(key="n_skenario").set_value(1_000)
-    at.slider(key="performa").set_value((30, 40))           # cabang jauh lebih sepi dari outlet lama
-    at.button(key="jalankan").click().run()
+    at = _sampai_halaman_data(_buka())
+    at.segmented_control(key="n_skenario").set_value(1_000)
+    at.slider(key="performa").set_value((30, 40))       # cabang jauh lebih sepi dari outlet lama
+    at.button(key="putih_jalankan").click().run()
+    at.button(key="putih_lihat").click().run()
     assert not at.exception
-    assert len(at.success) == 0
-    assert len(at.error) == 1                               # "Belum layak"
-    assert "Belum layak" in at.error[0].value
+    assert "Belum layak" in _teks_halaman(at)
 
 
-def test_unggah_csv_tanpa_file_menampilkan_petunjuk():
+def test_unggah_lima_file_benar_lalu_periksa_data():
     at = _buka()
-    at.radio(key="sumber").set_value("Unggah CSV").run()
+    at.button(key="biru_mulai").click().run()
+    at.file_uploader[0].set_value(_file_contoh()).run()
     assert not at.exception
-    assert any("Unggah kelima file CSV" in info.value for info in at.info)
-    assert len(at.metric) == 0
+    assert "Kelima file berhasil diunggah" in _teks_halaman(at)
+
+    at.button(key="biru_periksa").click().run()
+    assert not at.exception
+    assert at.session_state["halaman"] == "data"
+    assert at.session_state["sumber"] == "unggah"
 
 
-def test_uji_skenario_tampil_setelah_simulasi():
+def test_unggah_file_rusak_menampilkan_laporan_galat():
     at = _buka()
-    at.select_slider(key="n_skenario").set_value(1_000)
-    at.button(key="jalankan").click().run()
-    at.button(key="uji_skenario").click().run()
+    at.button(key="biru_mulai").click().run()
+    berkas = _file_contoh()
+    berkas[1] = ("menu.csv", b"menu,harga,biaya_lain_per_porsi\nAyam Geprek,20000,1500\n", "text/csv")
+    at.file_uploader[0].set_value(berkas).run()
     assert not at.exception
+    assert "menu.csv" in _teks_halaman(at)
+    assert at.button(key="biru_periksa_mati").disabled  # belum bisa lanjut
 
-    tabel = at.dataframe[0].value                           # tabel uji skenario muncul paling atas
-    assert list(tabel["Skenario"]) == ["Normal", "Cabai naik 2x", "Penjualan turun 30%", "Biaya bulanan naik 15%"]
-    assert tabel["Peluang balik modal"][0] == at.metric[0].value   # baris Normal = hasil utama
+    at.button(key="hantu_laporan").click().run()
+    assert not at.exception
+    assert at.session_state["halaman"] == "galat"
+    assert "harga_jual" in _teks_halaman(at)            # nama kolom yang hilang disebut
+
+
+def test_halaman_data_tanpa_data_dialihkan_ke_unggah():
+    at = _buka()
+    at.session_state["halaman"] = "hasil"               # lompat langsung tanpa data
+    at.run()
+    assert not at.exception
+    assert at.session_state["halaman"] == "unggah"
+
+
+def test_halaman_panduan_tampil_tanpa_error():
+    at = _buka()
+    at.session_state["halaman"] = "panduan"
+    at.run()
+    assert not at.exception
+    assert "Siap mencoba?" in _teks_halaman(at)

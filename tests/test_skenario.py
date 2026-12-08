@@ -1,8 +1,16 @@
 """Tes uji skenario (spesifikasi bagian 8 dan bagian 9 nomor 7)."""
 
+from sigap.analisis import ringkas
 from sigap.data_loader import muat_data_contoh
 from sigap.model import AsumsiSimulasi
-from sigap.skenario import cari_bahan_cabai, daftar_skenario, jalankan_uji_skenario, tabel_perbandingan
+from sigap.skenario import (
+    cari_bahan_cabai,
+    daftar_skenario,
+    jalankan_skenario,
+    jalankan_uji_skenario,
+    sensitivitas,
+    tabel_perbandingan,
+)
 
 # Skenario sedikit supaya tes cepat.
 ASUMSI_TES = AsumsiSimulasi(n_skenario=2_000, n_bulan=24, seed=42)
@@ -65,3 +73,26 @@ def test_tabel_perbandingan():
         "Kas akhir p50",
         "Kesimpulan",
     ]
+
+
+def test_jalankan_skenario_sama_dengan_uji_skenario():
+    """Grafik satu skenario harus cocok dengan angka di tabel uji skenario."""
+    data = muat_data_contoh()
+    ringkasan = jalankan_uji_skenario(data, ASUMSI_TES)
+    for nama in ["Normal", "Cabai naik 2x", "Penjualan turun 30%"]:
+        hasil = ringkas(jalankan_skenario(data, ASUMSI_TES, nama))
+        assert hasil.peluang_balik_modal == ringkasan[nama].peluang_balik_modal
+
+
+def test_sensitivitas_empat_faktor_urut_dari_paling_berpengaruh():
+    tabel = sensitivitas(muat_data_contoh(), ASUMSI_TES)
+    assert sorted(tabel["Faktor"]) == ["Biaya bulanan", "Harga bahan baku", "Modal awal", "Penjualan cabang"]
+    assert list(tabel["Rentang"]) == sorted(tabel["Rentang"], reverse=True)
+    assert (tabel["Peluang arah buruk"] <= tabel["Peluang arah baik"]).all()
+
+    arah = tabel.set_index("Faktor")["Arah buruk"]
+    assert arah["Penjualan cabang"] == "turun 20%"     # penjualan turun = peluang turun
+    assert arah["Harga bahan baku"] == "naik 20%"
+    assert arah["Biaya bulanan"] == "naik 20%"
+    assert arah["Modal awal"] == "naik 20%"
+

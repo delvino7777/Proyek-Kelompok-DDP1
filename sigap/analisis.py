@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from sigap.model import HasilSimulasi, Ringkasan
+from sigap.model import DataUsaha, HasilSimulasi, Ringkasan
 
 # Ambang batas kesimpulan (bagian 5.8). Peluang berupa pecahan 0-1 (0,70 = 70%).
 # Cukup ubah dua angka ini kalau ambangnya ingin diganti.
@@ -99,3 +99,83 @@ def pita_kas(hasil: HasilSimulasi) -> pd.DataFrame:
             "p95": persentil[4],
         }
     )
+
+
+# ---------------------------------------------------------------------------
+# Untuk tampilan: ringkasan data outlet lama dan contoh garis kas
+# ---------------------------------------------------------------------------
+
+HARI_PER_BULAN = 30
+BULAN_HARGA_DIPAKAI = 12
+
+
+def ringkasan_data_usaha(data: DataUsaha) -> dict:
+    """Angka dasar dari data outlet lama, untuk halaman "Data siap".
+
+    Biaya bahan per porsi memakai harga rata-rata 12 bulan terakhir, sama dengan
+    rentang harga yang diacak oleh simulasi.
+    """
+    penjualan = data.penjualan_harian
+    porsi_per_hari = penjualan.groupby("tanggal")["porsi"].sum().sort_index()
+    n_hari = len(porsi_per_hari)
+
+    harga_jual = {menu.nama: menu.harga_jual for menu in data.menu}
+    omzet = penjualan["porsi"] * penjualan["menu"].map(harga_jual)
+    omzet_per_hari = omzet.groupby(penjualan["tanggal"]).sum()
+
+    harga_rata = (
+        data.harga_bahan.pivot_table(index="tanggal", columns="bahan", values="harga_per_kg", aggfunc="mean")
+        .sort_index()
+        .tail(BULAN_HARGA_DIPAKAI)
+        .mean()
+    )
+    baris = []
+    for menu in data.menu:
+        biaya_bahan = sum(gram / 1000 * harga_rata[bahan] for bahan, gram in menu.resep_gram.items())
+        terjual = penjualan.loc[penjualan["menu"] == menu.nama, "porsi"].sum() / n_hari
+        baris.append(
+            {
+                "Menu": menu.nama,
+                "Harga jual": menu.harga_jual,
+                "Biaya bahan": biaya_bahan,
+                "Biaya lain": menu.biaya_lain_per_porsi,
+                "Laba per porsi": menu.harga_jual - biaya_bahan - menu.biaya_lain_per_porsi,
+                "Terjual per hari": terjual,
+            }
+        )
+    tabel_menu = pd.DataFrame(baris)
+    laba_kotor = float((tabel_menu["Laba per porsi"] * tabel_menu["Terjual per hari"]).sum() * HARI_PER_BULAN)
+
+    return {
+        "porsi_per_hari": porsi_per_hari,             # Series: tanggal -> total porsi
+        "rata_porsi": float(porsi_per_hari.mean()),
+        "porsi_terendah": int(porsi_per_hari.min()),
+        "porsi_tertinggi": int(porsi_per_hari.max()),
+        "n_hari": n_hari,
+        "omzet_per_bulan": float(omzet_per_hari.mean() * HARI_PER_BULAN),
+        "n_menu": len(data.menu),
+        "n_bahan": int(harga_rata.size),
+        "n_bulan_harga": int(data.harga_bahan["tanggal"].nunique()),
+        "tabel_menu": tabel_menu,
+        "laba_kotor_per_bulan": laba_kotor,
+    }
+
+
+def contoh_garis_kas(hasil: HasilSimulasi, jumlah: int = 30, seed: int = 7) -> tuple[np.ndarray, np.ndarray]:
+    """Ambil beberapa skenario sebagai contoh garis kas untuk grafik proses.
+
+    Contoh diambil sebanding dengan hasil: kalau 90% skenario balik modal, sekitar
+    90% garis contoh juga balik modal. Jadi grafik contoh tidak bertentangan dengan
+    peluang yang tampil di halaman hasil.
+    Hasilnya (kas contoh berbentuk (jumlah, B), dan True/False balik modal per garis).
+    """
+    kas = hasil.kas
+    balik = (kas >= 0).any(axis=1)
+    jumlah = min(jumlah, len(kas))
+    n_balik = int(round(jumlah * balik.mean()))
+    rng = np.random.default_rng(seed)
+    pilih_balik = rng.choice(np.flatnonzero(balik), size=min(n_balik, balik.sum()), replace=False)
+    pilih_rugi = rng.choice(np.flatnonzero(~balik), size=min(jumlah - len(pilih_balik), (~balik).sum()), replace=False)
+    nomor = np.concatenate([pilih_balik, pilih_rugi])
+    rng.shuffle(nomor)                                  # urutan acak supaya biru dan abu berselang
+    return kas[nomor], balik[nomor]
