@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from sigap.data_loader import muat_data_contoh, muat_data_usaha
+from sigap.data_loader import muat_data_contoh, muat_data_usaha, periksa_per_file
 
 FOLDER_CONTOH = Path(__file__).parent.parent / "data" / "contoh"
 
@@ -211,3 +211,42 @@ def test_muat_data_contoh_sesuai_spesifikasi():
     assert len(data.menu) >= 1
     assert data.modal_awal == 60_000_000                                  # bagian 5.9
     assert data.biaya_bulanan == pytest.approx(9_900_000, rel=0.02)       # bagian 5.9
+
+
+# ---------------------------------------------------------------------------
+# Laporan pemeriksaan per file (halaman unggah dan halaman galat)
+# ---------------------------------------------------------------------------
+
+NAMA_FILE = ["penjualan_harian.csv", "menu.csv", "resep.csv", "harga_bahan.csv", "biaya_cabang.csv"]
+
+
+def _sumber(**ganti: str) -> dict:
+    """Lima file sebagai objek file di memori, seperti hasil unggahan."""
+    isi = {**ISI_VALID, **ganti}
+    return {nama: io.BytesIO(teks.encode("utf-8")) for nama, teks in isi.items()}
+
+
+def test_periksa_per_file_semua_lolos():
+    assert periksa_per_file(**_sumber()) == {nama: None for nama in NAMA_FILE}
+
+
+def test_periksa_per_file_menyebut_file_yang_rusak():
+    menu_rusak = "menu,harga,biaya_lain_per_porsi\nAyam Geprek,20000,1500\n"
+    laporan = periksa_per_file(**_sumber(menu=menu_rusak))
+    assert "harga_jual" in laporan["menu.csv"]
+    assert [nama for nama, pesan in laporan.items() if pesan] == ["menu.csv"]
+
+
+def test_periksa_per_file_melewati_file_yang_belum_ada():
+    sumber = _sumber()
+    sumber["resep"] = None
+    laporan = periksa_per_file(**sumber)
+    assert "resep.csv" not in laporan
+    assert all(pesan is None for pesan in laporan.values())
+
+
+def test_periksa_per_file_galat_antar_file_dicatat_di_resep():
+    laporan = periksa_per_file(**_sumber(resep=RESEP + "Mie Ayam,beras,100\n"))
+    assert laporan["resep.csv"] is not None
+    assert "Mie Ayam" in laporan["resep.csv"]
+

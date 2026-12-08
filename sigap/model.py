@@ -25,6 +25,8 @@ class DataUsaha:
     harga_bahan: pd.DataFrame           # kolom: tanggal, bahan, harga_per_kg
     modal_awal: float                   # dibayar sekali di bulan 0 (Rp)
     biaya_bulanan: float                # dibayar tiap bulan (Rp)
+    # Isi biaya_cabang.csv apa adanya (komponen, jenis, nilai), hanya untuk ditampilkan.
+    rincian_biaya: pd.DataFrame | None = None
 
 
 @dataclass

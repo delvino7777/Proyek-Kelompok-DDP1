@@ -6,9 +6,11 @@ import numpy as np
 import pytest
 
 from sigap.analisis import (
+    contoh_garis_kas,
     hitung_bulan_balik_modal,
     pita_kas,
     ringkas,
+    ringkasan_data_usaha,
     tentukan_kesimpulan,
 )
 from sigap.data_loader import muat_data_contoh
@@ -179,3 +181,39 @@ def test_data_contoh_penjualan_turun_30_persen_belum_layak():
     ringkasan = ringkas(jalankan_simulasi(data, asumsi))
     assert ringkasan.peluang_balik_modal == pytest.approx(0.33, abs=0.06)     # acuan: sekitar 33%
     assert ringkasan.kesimpulan == "Belum layak"
+
+
+
+# ---------------------------------------------------------------------------
+# Untuk tampilan: ringkasan data outlet dan contoh garis kas
+# ---------------------------------------------------------------------------
+
+def test_ringkasan_data_usaha_data_contoh():
+    data = muat_data_contoh(str(FOLDER_CONTOH))
+    r = ringkasan_data_usaha(data)
+    assert r["n_hari"] == 60
+    assert r["n_menu"] == len(data.menu) == 3
+    assert r["porsi_terendah"] <= r["rata_porsi"] <= r["porsi_tertinggi"]
+    assert r["porsi_per_hari"].sum() == data.penjualan_harian["porsi"].sum()
+
+    tabel = r["tabel_menu"]
+    assert list(tabel["Menu"]) == [menu.nama for menu in data.menu]
+    laba = tabel["Harga jual"] - tabel["Biaya bahan"] - tabel["Biaya lain"]
+    assert list(tabel["Laba per porsi"]) == pytest.approx(list(laba))
+    assert r["laba_kotor_per_bulan"] == pytest.approx((laba * tabel["Terjual per hari"]).sum() * 30)
+
+
+def test_contoh_garis_kas_sebanding_dengan_peluang():
+    # 8 dari 10 skenario balik modal, jadi 4 dari 5 garis contoh juga balik modal.
+    hasil = _hasil_dari_kas([[-5, 1]] * 8 + [[-5, -1]] * 2)
+    kas, balik = contoh_garis_kas(hasil, jumlah=5)
+    assert kas.shape == (5, 2)
+    assert balik.sum() == 4
+    assert list(balik) == list((kas >= 0).any(axis=1))
+
+
+def test_contoh_garis_kas_tidak_melebihi_jumlah_skenario():
+    hasil = _hasil_dari_kas([[-5, 1], [-5, -1], [-5, 2]])
+    kas, balik = contoh_garis_kas(hasil, jumlah=30)
+    assert len(kas) == len(balik) == 3
+

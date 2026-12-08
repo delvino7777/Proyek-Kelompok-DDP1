@@ -1,37 +1,42 @@
-# Tema tampilan SIGAP: arah desain A "Kaca Langit" (terang, biru, lapang).
+# Tema tampilan SIGAP: desain E "Langit Presisi" (terang, kaca, biru dan emas).
 # File ini dibaca otomatis oleh Streamlit saat aplikasi dijalankan.
-# Warna diambil dari panduan desain tim (Pakem Warna DDP).
+# Warna diambil dari panduan desain tim (Pakem Warna DDP). Gaya lain ada di assets/gaya.css.
 
 [theme]
 base = "light"                       # selalu terang, tidak ikut mode gelap laptop
 primaryColor = "#1559eb"             # biru utama: tombol, slider, tautan
-backgroundColor = "#f4f7fb"          # latar halaman, biru keabu-abuan sangat muda
-secondaryBackgroundColor = "#eef4ff" # latar kolom isian dan bagian sekunder
-textColor = "#0a1a42"                # teks utama, biru tua hampir hitam
-borderColor = "#d5deea"              # garis tepi tipis
+backgroundColor = "#F6F8FC"          # latar halaman
+secondaryBackgroundColor = "#F2F4F7" # latar kolom isian dan bagian sekunder
+textColor = "#0A1A42"                # teks utama, biru tua hampir hitam
+borderColor = "#E3E6EB"              # garis tepi tipis
 
-# Font Poppins dari Google Fonts, ketebalan paling tebal 600
-font = "Poppins:https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap, sans-serif"
+# Font Poppins dari Google Fonts. Angka besar memakai 300, paling tebal 600.
+font = "Poppins:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap, sans-serif"
 headingFontWeights = 600
-metricValueFontWeight = 600
-baseRadius = "16px"                  # sudut membulat
+baseRadius = "14px"
 buttonRadius = "14px"
 
-# Warna kartu kesimpulan (st.success / st.warning / st.error)
+# Warna status kesimpulan
 greenColor = "#0f7a4a"               # Layak
-greenBackgroundColor = "#e2f6eb"
+greenBackgroundColor = "#E4F3EB"
 greenTextColor = "#0f7a4a"
 yellowColor = "#975a00"              # Pikir ulang
-yellowBackgroundColor = "#fff2d9"
+yellowBackgroundColor = "#FBF0DC"
 yellowTextColor = "#975a00"
 redColor = "#c62a3a"                 # Belum layak
-redBackgroundColor = "#fde8ea"
+redBackgroundColor = "#FBE9EB"
 redTextColor = "#a3202e"
 
 # Tabel data
-dataframeHeaderBackgroundColor = "#f4f7fb"
-dataframeBorderColor = "#e8edf5"
+dataframeHeaderBackgroundColor = "#F6F8FC"
+dataframeBorderColor = "#E3E6EB"
 
-[theme.sidebar]
-backgroundColor = "#ffffff"
-textColor = "#0a1a42"
+[server]
+enableStaticServing = true           # foto latar dibaca dari folder static/
+
+[client]
+toolbarMode = "minimal"              # sembunyikan menu pengembang
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false
