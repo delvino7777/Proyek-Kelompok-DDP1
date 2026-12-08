@@ -39,7 +39,7 @@ BULAN_AWAL = 24
 # Isi awal session_state. "berkas" berisi {nama file: isi file dalam bytes}.
 NILAI_AWAL = {
     "halaman": "pembuka",          # halaman yang sedang tampil
-    "gulung": False,               # True: gulung ke atas setelah pindah halaman
+    "gulung": False,               # True: lompat ke atas, "halus": bergulir pelan ke atas
     "sumber": None,                # None, "contoh", atau "unggah"
     "berkas": {},
     "hasil": None,                 # hasil simulasi terakhir (dict), lihat jalankan()
@@ -52,6 +52,11 @@ def siapkan() -> None:
     for kunci, nilai in NILAI_AWAL.items():
         if kunci not in st.session_state:
             st.session_state[kunci] = nilai.copy() if isinstance(nilai, dict) else nilai
+
+
+def ke_atas() -> None:
+    """Tombol "Ubah asumsi" di bilah ringkas: gulir pelan kembali ke panel asumsi."""
+    st.session_state["gulung"] = "halus"
 
 
 def pindah(halaman: str) -> None:
@@ -168,7 +173,10 @@ def hasil_basi() -> bool:
 
 
 def jalankan(halaman_tujuan: str) -> None:
-    """Tombol "Jalankan simulasi": hitung, simpan hasilnya, lalu pindah halaman.
+    """Tombol "Jalankan simulasi" dan "Jalankan ulang": hitung lalu simpan hasilnya.
+
+    halaman_tujuan "proses": buka animasi proses (dari halaman data).
+    halaman_tujuan "hasil": tetap di halaman hasil (Jalankan ulang).
 
     Simulasi 10.000 skenario hanya butuh sekitar 0,1 detik, jadi langsung dihitung
     di sini. Halaman proses hanya memutar animasi dari hasil yang sudah jadi.
@@ -191,7 +199,11 @@ def jalankan(halaman_tujuan: str) -> None:
     # "Jalankan ulang" di halaman hasil tetap di tab yang sedang dibuka.
     if halaman_tujuan == "proses":
         st.session_state["tab_hasil"] = "Ringkasan"
-    pindah(halaman_tujuan)
+        pindah("proses")
+    else:
+        # "Jalankan ulang" bisa ditekan dari bilah ringkas saat halaman sudah digulir jauh.
+        # Gulir pelan ke atas supaya kesimpulan yang baru langsung terlihat.
+        st.session_state["gulung"] = "halus"
 
 
 def batalkan() -> None:

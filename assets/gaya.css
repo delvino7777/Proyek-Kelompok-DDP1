@@ -669,3 +669,84 @@
 [class*="st-key-kartu_"] .stElementContainer:has(.catatan-grafik) { margin-top: auto; }
 .sg .proses-info .bertahap:last-child { justify-items: end; text-align: right; }
 .sg.kepala-tab .sub { max-width: 90ch; }
+
+/* ============================================================
+   15. Saat halaman digulir
+   Yang bergulir di Streamlit adalah [data-testid="stMain"], bukan halaman.
+   Garis waktu --gulung mengikuti posisi gulir itu, jadi animasi di bawah
+   berjalan maju-mundur mengikuti gulir (tanpa JavaScript).
+   ============================================================ */
+[data-testid="stMain"] { scroll-timeline: --gulung block; }
+
+/* E1 (unggah, panduan): navbar tetap di atas, latarnya menebal setelah digulir 48px */
+.stElementContainer:has(.bilah-e1) { position: sticky; top: 0; z-index: 6; width: calc(100% + 28px) !important; max-width: none; margin: -14px -14px -22px; }
+.sg .bilah-e1 { position: relative; isolation: isolate; padding: 30px 40px 22px; }
+.sg .bilah-e1::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #e6ecf7, #edf1f9);
+  border-bottom: 1px solid rgba(10, 26, 66, .1);
+  box-shadow: 0 14px 34px -20px rgba(10, 26, 66, .45);
+  opacity: 0;
+  animation: nav-tebal linear both; animation-timeline: --gulung; animation-range: 0 48px;
+}
+@keyframes nav-tebal { to { opacity: 1; } }
+
+/* E2 sampai E8: bilah ringkas menggantikan panel biru setelah digulir 300px */
+[data-testid="stLayoutWrapper"]:has(> .st-key-bilah_ringkas) { position: absolute; width: 0; height: 0; }
+.st-key-bilah_ringkas {
+  position: fixed; z-index: 30; top: 12px; left: 14px; right: 14px; width: auto !important;
+  flex-wrap: nowrap; gap: 18px; padding: 10px 10px 10px 22px; border-radius: 20px; color: #fff;
+  background: linear-gradient(165deg, rgba(45, 92, 143, .94), rgba(26, 58, 92, .94));
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 20px 40px -20px rgba(10, 26, 66, .6);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  visibility: hidden; opacity: 0; transform: translateY(-140%);
+  animation: ringkas-masuk linear both; animation-timeline: --gulung; animation-range: 300px 380px;
+}
+@keyframes ringkas-masuk {
+  from { visibility: hidden; opacity: 0; transform: translateY(-140%); }
+  to { visibility: visible; opacity: 1; transform: none; }
+}
+@keyframes ringkas-masuk-tenang { from { visibility: hidden; opacity: 0; } to { visibility: visible; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-key-bilah_ringkas { transform: none; animation-name: ringkas-masuk-tenang; }
+}
+/* Peramban tanpa animasi gulir: bilah tidak dipakai, panel biru tetap bisa dicapai dengan menggulir */
+@supports not (animation-timeline: scroll()) {
+  .st-key-bilah_ringkas, [data-testid="stLayoutWrapper"]:has(> .st-key-bilah_ringkas) { display: none; }
+  .sg .bilah-e1::before { animation: none; opacity: 1; }
+}
+
+.st-key-bilah_ringkas .stElementContainer { width: auto !important; }
+.sg.ringkas-kiri { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.sg.ringkas-kiri .logo-sigap { color: #fff; }
+.sg.ringkas-kiri .logo-sigap .i { color: var(--emas); }
+.sg.ringkas-kiri .logo-svg { height: 24px; }
+.sg .ringkas-asumsi { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sg .ringkas-asumsi li { padding: 5px 11px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .88); }
+.st-key-bilah_ringkas .st-key-ringkas_ubah button { min-width: 0; width: auto; min-height: 44px; padding: 0 6px; background: transparent; border: 0; box-shadow: none; color: var(--emas); font-size: 13px; }
+.st-key-bilah_ringkas .st-key-ringkas_ubah button:hover { background: transparent; color: #fff; text-decoration: underline; }
+.st-key-ringkas_kanan { margin-left: auto; width: auto !important; flex-wrap: nowrap; gap: 14px; }
+.sg .ringkas-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: #9cf0c4; }
+.sg .ringkas-status i { width: 7px; height: 7px; border-radius: 50%; background: #3fd68a; box-shadow: 0 0 0 3px rgba(63, 214, 138, .25); }
+.sg .ringkas-status.basi { color: var(--emas); }
+.sg .ringkas-status.basi i { background: var(--emas); box-shadow: 0 0 0 3px rgba(246, 226, 172, .25); }
+.sg .ringkas-status.proses { color: #fff; }
+.sg .putar-kecil { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: putar .8s linear infinite; }
+.sg .ringkas-notif { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 14px; font-size: 13px; background: rgba(255, 107, 123, .16); border: 1px solid rgba(255, 140, 150, .35); color: #fff; }
+.sg .ringkas-notif strong { font-weight: 500; }
+.sg .ringkas-notif .ikon { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--bahaya); color: #fff; }
+.st-key-ringkas_kanan [data-testid="stButton"] button { min-height: 44px; padding: 10px 20px; border-radius: 13px; background: #fff; border: 1px solid #fff; color: var(--ink); white-space: nowrap; }
+.st-key-ringkas_kanan [data-testid="stButton"] button:hover { background: var(--emas); border-color: var(--emas); color: var(--ink); }
+/* hasil masih sesuai asumsi: tombol jalankan ulang dibuat tenang */
+.st-key-ringkas_kanan .st-key-ringkas_ulang button { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .4); color: #fff; }
+.st-key-ringkas_kanan .st-key-ringkas_ulang button:hover { background: rgba(255, 255, 255, .2); border-color: #fff; color: #fff; }
+/* halaman proses: tombol "Lihat hasil" muncul setelah simulasi selesai */
+.st-key-ringkas_lihat { animation: muncul-telat .5s var(--naik) both var(--durasi-proses, 3.4s); }
+
+/* Layar sempit: chip asumsi lalu status disembunyikan supaya tombol tetap muat */
+@media (max-width: 1080px) { .sg .ringkas-asumsi { display: none; } }
+@media (max-width: 720px) {
+  .sg .ringkas-status, .sg .ringkas-notif > span:last-child { display: none; }
+  .st-key-bilah_ringkas { gap: 10px; padding-left: 16px; }
+}

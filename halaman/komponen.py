@@ -42,10 +42,19 @@ def tampil(isi: str, kelas: str = "") -> None:
     st.markdown(f'<div class="sg {kelas}">{" ".join(baris)}</div>', unsafe_allow_html=True)
 
 
-def gulung_ke_atas() -> None:
-    """Kembalikan posisi gulir ke atas setelah pindah halaman."""
+def gulung_ke_atas(halus: bool = False) -> None:
+    """Kembalikan posisi gulir ke atas.
+
+    Setelah pindah halaman: langsung melompat, karena isinya sudah berganti.
+    halus=True (tombol "Ubah asumsi"): bergulir pelan ke panel asumsi di atas.
+    """
+    # "auto" mengikuti scroll-behavior: smooth di gaya.css (dan pilihan kurangi gerak).
+    # Gulir halus ditunda sebentar: kalau dimulai saat Streamlit masih menggambar ulang
+    # halaman, gulirnya terputus di tengah jalan.
+    cara, tunda = ("auto", 150) if halus else ("instant", 0)
     st.html(
-        "<script>document.querySelector('[data-testid=stMain]')?.scrollTo({top: 0});</script>",
+        "<script>setTimeout(() => document.querySelector('[data-testid=stMain]')"
+        f"?.scrollTo({{top: 0, behavior: '{cara}'}}), {tunda});</script>",
         unsafe_allow_javascript=True,
     )
 

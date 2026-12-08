@@ -45,5 +45,6 @@ DAFTAR_HALAMAN[halaman_aktif]()
 
 # Setelah pindah halaman, posisi gulir dikembalikan ke atas.
 if st.session_state["gulung"]:
+    halus = st.session_state["gulung"] == "halus"
     st.session_state["gulung"] = False
-    gulung_ke_atas()
+    gulung_ke_atas(halus)

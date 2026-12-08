@@ -161,3 +161,25 @@ def test_halaman_panduan_tampil_tanpa_error():
     at.run()
     assert not at.exception
     assert "Siap mencoba?" in _teks_halaman(at)
+
+
+def test_bilah_ringkas_punya_aksi_yang_sama_dengan_panel():
+    """Bilah ringkas (muncul saat halaman digulir) bisa menjalankan simulasi
+    dan menjalankan ulang, sama seperti tombol di panel biru."""
+    at = _sampai_halaman_data(_buka())
+    at.segmented_control(key="n_skenario").set_value(1_000).run()
+    assert "Performa 50–90%" in _teks_halaman(at)
+    at.button(key="ringkas_jalankan").click().run()      # data -> proses
+    assert at.session_state["halaman"] == "proses"
+    at.button(key="ringkas_lihat").click().run()          # proses -> hasil
+    assert at.session_state["halaman"] == "hasil"
+
+    at.segmented_control(key="n_bulan").set_value(12).run()
+    at.button(key="ringkas_ulang_basi").click().run()     # jalankan ulang dari bilah
+    assert at.session_state["halaman"] == "hasil"
+    assert at.session_state["hasil"]["asumsi"].n_bulan == 12
+    assert at.button(key="ringkas_ulang").label == "Jalankan ulang"   # hasil sudah sesuai lagi
+
+    at.button(key="ringkas_ubah").click().run()           # hanya menggulir, halaman tetap
+    assert at.session_state["halaman"] == "hasil"
+    assert not at.exception

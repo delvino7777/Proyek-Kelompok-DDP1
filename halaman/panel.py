@@ -2,6 +2,9 @@
 
 Isinya: logo, tiga langkah, tombol "Ganti data", lalu tiga pengaturan asumsi
 (performa cabang, jumlah skenario, jangka waktu) dan tombol untuk menjalankan.
+
+Saat halaman digulir ke bawah, panel ini hilang dari layar. Penggantinya adalah
+bilah ringkas yang menempel di atas: asumsi yang dipakai dan tombol aksi utama.
 """
 
 import streamlit as st
@@ -15,6 +18,7 @@ from halaman.keadaan import (
     batalkan,
     hasil_basi,
     jalankan,
+    ke_atas,
     pindah,
 )
 from halaman.komponen import IKON, LOGO, esc, ribuan, tampil
@@ -120,6 +124,33 @@ def _baris_alat(terkunci: bool, isi_aksi=None) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Bilah ringkas: muncul setelah halaman digulir sekitar 300px (lihat gaya.css)
+# ---------------------------------------------------------------------------
+
+def _chip_asumsi() -> str:
+    bawah, atas = st.session_state.get("performa", PERFORMA_AWAL)
+    n_skenario = st.session_state.get("n_skenario", SKENARIO_AWAL)
+    n_bulan = st.session_state.get("n_bulan", BULAN_AWAL)
+    chip = [f"Performa {bawah}–{atas}%", f"{ribuan(n_skenario)} skenario", f"{n_bulan} bulan"]
+    isi = "".join(f"<li>{teks}</li>" for teks in chip)
+    return f'<ul class="ringkas-asumsi" aria-label="Asumsi yang dipakai">{isi}</ul>'
+
+
+def _bilah_ringkas(isi_kanan, bisa_ubah: bool = True) -> None:
+    """Bilah biru kecil yang menempel di atas layar.
+
+    isi_kanan: fungsi yang menggambar status dan tombol aksi di sisi kanan.
+    bisa_ubah: tampilkan tombol "Ubah asumsi" (tidak ada saat simulasi berjalan).
+    """
+    with st.container(key="bilah_ringkas", horizontal=True, vertical_alignment="center", gap=None):
+        tampil(f'<span class="logo-sigap">{LOGO}</span>{_chip_asumsi()}', "ringkas-kiri")
+        if bisa_ubah:
+            st.button("Ubah asumsi", key="ringkas_ubah", on_click=ke_atas)
+        with st.container(key="ringkas_kanan", horizontal=True, vertical_alignment="center", gap=None):
+            isi_kanan()
+
+
+# ---------------------------------------------------------------------------
 # Panel untuk tiap halaman
 # ---------------------------------------------------------------------------
 
@@ -146,6 +177,13 @@ def panel_data() -> None:
                 )
                 tampil('<p class="pa-catatan">Perkiraan waktu kurang dari 5 detik.</p>')
         _baris_alat(terkunci=False)
+
+    def aksi_ringkas():
+        tampil('<span class="ringkas-status"><i></i>5 dari 5 data siap</span>')
+        st.button("Jalankan simulasi", key="ringkas_jalankan", icon=":material/play_arrow:",
+                  on_click=jalankan, args=("proses",))
+
+    _bilah_ringkas(aksi_ringkas)
 
 
 def panel_galat(bermasalah: list[str], laporan: dict[str, str | None]) -> None:
@@ -183,6 +221,15 @@ def panel_galat(bermasalah: list[str], laporan: dict[str, str | None]) -> None:
                 st.button(f"Unggah ulang {pertama}", key="putih_unggah_ulang", on_click=pindah, args=("unggah",))
         _baris_alat(terkunci=False)
 
+    def aksi_ringkas():
+        tampil(
+            f'<span class="ringkas-notif"><span class="ikon">{IKON["peringatan"]}</span>'
+            f"<span><strong>{esc(pertama)} perlu diperbaiki.</strong> Simulasi belum bisa dijalankan.</span></span>"
+        )
+        st.button("Unggah ulang", key="ringkas_unggah", on_click=pindah, args=("unggah",))
+
+    _bilah_ringkas(aksi_ringkas)
+
 
 def panel_proses(n_skenario: int) -> None:
     """E3: simulasi berjalan. Pengaturan dikunci sampai pengguna membuka hasil."""
@@ -207,6 +254,18 @@ def panel_proses(n_skenario: int) -> None:
         _bilah("proses")
         _baris_alat(terkunci=True, isi_aksi=aksi)
 
+    def aksi_ringkas():
+        # Dua status bergantian lewat animasi CSS, sama seperti catatan di panel.
+        tampil(
+            '<span class="ganti"><span class="ringkas-status proses saat-jalan">'
+            '<span class="putar-kecil"></span>Simulasi sedang berjalan</span>'
+            '<span class="ringkas-status saat-selesai"><i></i>Simulasi selesai</span></span>'
+        )
+        st.button("Lihat hasil", key="ringkas_lihat", icon=":material/arrow_forward:",
+                  icon_position="right", on_click=pindah, args=("hasil",))
+
+    _bilah_ringkas(aksi_ringkas, bisa_ubah=False)
+
 
 def panel_hasil() -> None:
     """E4 sampai E8: hasil tampil. Asumsi bisa diubah, lalu dijalankan ulang di tempat."""
@@ -227,3 +286,13 @@ def panel_hasil() -> None:
     with st.container(key="panel_atas"):
         _bilah("hasil")
         _baris_alat(terkunci=False, isi_aksi=aksi)
+
+    def aksi_ringkas():
+        if basi:
+            tampil('<span class="ringkas-status basi"><i></i>Asumsi sudah diubah</span>')
+        else:
+            tampil('<span class="ringkas-status"><i></i>5 dari 5 data siap</span>')
+        st.button("Jalankan ulang", key="ringkas_ulang_basi" if basi else "ringkas_ulang",
+                  icon=":material/refresh:", on_click=jalankan, args=("hasil",))
+
+    _bilah_ringkas(aksi_ringkas)

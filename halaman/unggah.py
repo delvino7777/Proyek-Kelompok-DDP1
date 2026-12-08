@@ -177,8 +177,10 @@ def tampilkan() -> None:
 
             with st.container(key="kaki_unggah"):
                 if bermasalah:
+                    tersimpan = (f"{ANGKA.get(n_siap, n_siap)} file sudah tersimpan." if n_siap
+                                 else "Belum ada file yang lolos pemeriksaan.")
                     tampil(
-                        f'<p class="panel-kaki-teks"><strong>{ANGKA.get(n_siap, "Belum ada")} file sudah tersimpan.</strong> '
+                        f'<p class="panel-kaki-teks"><strong>{tersimpan}</strong> '
                         f"Begitu {esc(bermasalah[0])} diunggah ulang, SIGAP langsung memeriksa isinya lagi.</p>"
                     )
                     with st.container(horizontal=True):
