@@ -7,7 +7,7 @@ Proyek Kelompok 4 (RAI_Kelompok4), Dasar-Dasar Pemrograman 1, Semester Gasal 202
 | Nama | NPM | GitHub |
 |---|---|---|
 | Christian Delvino Budiman | 2606748105 | delvino7777 |
-| [Nama 2] | [NPM] | [username] |
+| Rafa Alfarizi | 2606748824 | rafaalfa1909 |
 | [Nama 3] | [NPM] | [username] |
 
 ## Latar belakang
@@ -24,13 +24,54 @@ pip install -r requirements.txt
 ```bash
 streamlit run app.py
 ```
-[Lengkapi: cara memakai data contoh, cara mengunggah data sendiri, cara membaca hasil.]
+Aplikasi terbuka di browser. Langkahnya:
+
+1. **Pilih sumber data** di sidebar.
+   - *Data contoh*: data sintetis warung ayam geprek untuk mencoba aplikasi.
+   - *Unggah CSV*: unggah lima file milik usahamu sendiri (`penjualan_harian.csv`, `menu.csv`, `resep.csv`, `harga_bahan.csv`, `biaya_cabang.csv`). Formatnya sama dengan file di `data/contoh/` dan dijelaskan di `docs/SPESIFIKASI.md` bagian 4.
+2. **Atur asumsi.**
+   - *Performa cabang baru*: perkiraan penjualan cabang baru dibanding outlet lama, misalnya 50%–90%.
+   - *Jumlah skenario* dan *jangka waktu* (12, 24, atau 36 bulan).
+3. **Tekan Jalankan Simulasi.**
+4. **Baca hasilnya.**
+   - *Kartu kesimpulan*: **Layak** (peluang balik modal ≥ 70%), **Pikir ulang** (40–70%), atau **Belum layak** (< 40%).
+   - *Empat angka utama*: peluang balik modal, perkiraan bulan balik modal, kas akhir skenario buruk (p5), dan kas akhir skenario tengah (p50).
+   - *Grafik kipas*: rentang kemungkinan kas dari bulan ke bulan. Pita gelap berisi separuh skenario di tengah. Garis putus-putus di Rp0 adalah titik balik modal.
+   - *Histogram kas akhir*: sebaran kas di bulan terakhir.
+5. **Tekan Jalankan uji skenario** (opsional) untuk melihat hasil kalau harga cabai naik 2 kali lipat, penjualan turun 30%, atau biaya bulanan naik 15%.
 
 ## Cara kerja
-[Lengkapi: alur data dari CSV sampai kesimpulan, dan penjelasan singkat Monte Carlo.]
+Masa depan cabang baru tidak pasti. Karena itu SIGAP tidak menghitung satu perkiraan saja, tapi mencoba **10.000 kemungkinan** (simulasi Monte Carlo).
+
+Alur datanya:
+
+1. **Membaca data** (`sigap/data_loader.py`). Kelima CSV dibaca dan dicek: kolom wajib, angka tidak negatif, nama menu dan bahan konsisten. Hasilnya satu objek `DataUsaha`.
+2. **Mengacak penjualan** (`sigap/simulasi.py`). Untuk tiap skenario dan tiap bulan, 30 hari diambil acak dari riwayat penjualan (bootstrap). Hasilnya lalu dikali faktor performa cabang baru, yang diacak sekali per skenario dari rentang di sidebar.
+3. **Mengacak harga bahan.** Tiap bulan simulasi memakai harga dari satu bulan acak dalam 12 bulan terakhir riwayat harga.
+4. **Menghitung laba dan kas.**
+   - Laba bulanan = jumlah (porsi × margin per menu) − biaya bulanan.
+   - Margin = harga jual − biaya bahan − biaya lain.
+   - Kas dimulai dari −modal awal, lalu ditambah laba tiap bulan.
+   - Semua skenario dihitung sekaligus dengan array NumPy, tanpa perulangan per skenario.
+5. **Merangkum** (`sigap/analisis.py`). Hasil 10.000 skenario diringkas jadi peluang balik modal, median bulan balik modal, persentil kas, dan kesimpulan.
+6. **Uji skenario** (`sigap/skenario.py`). Simulasi diulang dengan seed yang sama, tapi satu kondisi dibuat lebih buruk. Perbedaan hasilnya murni karena perubahan itu.
+7. **Menampilkan** (`app.py` dan `sigap/grafik.py`). Streamlit menampilkan angka dan grafik Plotly.
 
 ## Struktur kode
-[Lengkapi dari spesifikasi bagian 6.]
+```
+app.py                 Tampilan Streamlit (tanpa hitungan)
+sigap/
+  model.py             Dataclass: Menu, DataUsaha, AsumsiSimulasi, HasilSimulasi, Ringkasan
+  data_loader.py       Membaca dan memvalidasi 5 file CSV
+  simulasi.py          Mesin Monte Carlo (porsi, harga, laba, kas)
+  analisis.py          Statistik hasil dan kesimpulan
+  skenario.py          Uji skenario (cabai naik, penjualan turun, biaya naik)
+  grafik.py            Grafik kipas, histogram, format rupiah dan persen
+assets/gaya.css        Desain tampilan
+data/contoh/           Data sintetis untuk demo
+docs/SPESIFIKASI.md    Spesifikasi teknis lengkap
+tests/                 Tes pytest untuk setiap modul
+```
 
 ## Menjalankan tes
 ```bash
