@@ -3,6 +3,8 @@
 from pathlib import Path
 from typing import IO
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -176,8 +178,8 @@ def _muat_harga_bahan(sumber: SumberCsv) -> pd.DataFrame:
     return df
 
 
-def _muat_biaya_cabang(sumber: SumberCsv) -> tuple[float, float]:
-    """Kembalikan (modal_awal, biaya_bulanan) sebagai jumlah per jenis."""
+def _muat_biaya_cabang(sumber: SumberCsv) -> tuple[float, float, pd.DataFrame]:
+    """Kembalikan (modal_awal, biaya_bulanan, tabel rincian) dari biaya_cabang.csv."""
     nama = "biaya_cabang.csv"
     df = _baca_csv(sumber, nama, ["komponen", "jenis", "nilai"])
     _bersihkan_teks(df, ["komponen", "jenis"], nama)
@@ -195,7 +197,7 @@ def _muat_biaya_cabang(sumber: SumberCsv) -> tuple[float, float]:
 
     modal_awal = float(df.loc[df["jenis"] == "modal_awal", "nilai"].sum())
     biaya_bulanan = float(df.loc[df["jenis"] == "bulanan", "nilai"].sum())
-    return modal_awal, biaya_bulanan
+    return modal_awal, biaya_bulanan, df.reset_index(drop=True)
 
 
 def _bangun_menu(df_menu: pd.DataFrame, df_resep: pd.DataFrame) -> list[Menu]:
@@ -238,7 +240,7 @@ def muat_data_usaha(
     df_resep = _muat_resep(resep)
     df_penjualan = _muat_penjualan(penjualan)
     df_harga = _muat_harga_bahan(harga_bahan)
-    modal_awal, biaya_bulanan = _muat_biaya_cabang(biaya_cabang)
+    modal_awal, biaya_bulanan, rincian_biaya = _muat_biaya_cabang(biaya_cabang)
 
     # 2) Lalu diperiksa hubungan antar-file.
     nama_menu = set(df_menu["menu"])
@@ -261,6 +263,7 @@ def muat_data_usaha(
         harga_bahan=df_harga.reset_index(drop=True),
         modal_awal=modal_awal,
         biaya_bulanan=biaya_bulanan,
+        rincian_biaya=rincian_biaya,
     )
 
 
@@ -274,3 +277,45 @@ def muat_data_contoh(folder: str = "data/contoh") -> DataUsaha:
         harga_bahan=dasar / "harga_bahan.csv",
         biaya_cabang=dasar / "biaya_cabang.csv",
     )
+
+
+def periksa_per_file(
+    penjualan: SumberCsv | None,
+    menu: SumberCsv | None,
+    resep: SumberCsv | None,
+    harga_bahan: SumberCsv | None,
+    biaya_cabang: SumberCsv | None,
+) -> dict[str, str | None]:
+    """Periksa file satu per satu, untuk laporan pemeriksaan di layar.
+
+    Hasilnya {nama_file: pesan galat, atau None jika lolos}. File yang belum diunggah
+    (None) dilewati dan tidak masuk hasil. Pemeriksaan antar-file (misalnya menu di
+    resep harus ada di menu.csv) baru dijalankan kalau kelima file ada dan lolos
+    sendiri-sendiri. Galatnya dicatat pada file pertama yang disebut di pesan.
+    """
+    pemeriksa = [
+        ("penjualan_harian.csv", _muat_penjualan, penjualan),
+        ("menu.csv", _muat_menu, menu),
+        ("resep.csv", _muat_resep, resep),
+        ("harga_bahan.csv", _muat_harga_bahan, harga_bahan),
+        ("biaya_cabang.csv", _muat_biaya_cabang, biaya_cabang),
+    ]
+    hasil: dict[str, str | None] = {}
+    for nama_file, fungsi_muat, sumber in pemeriksa:
+        if sumber is None:
+            continue
+        try:
+            fungsi_muat(sumber)
+            hasil[nama_file] = None
+        except ValueError as galat:
+            hasil[nama_file] = str(galat)
+
+    if len(hasil) == len(pemeriksa) and all(pesan is None for pesan in hasil.values()):
+        try:
+            muat_data_usaha(penjualan, menu, resep, harga_bahan, biaya_cabang)
+        except ValueError as galat:
+            pesan = str(galat)
+            disebut = re.search(r"File (\S+\.csv)", pesan)    # contoh: "File resep.csv: ..."
+            nama_file = disebut.group(1) if disebut and disebut.group(1) in hasil else "resep.csv"
+            hasil[nama_file] = pesan
+    return hasil

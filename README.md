@@ -24,21 +24,22 @@ pip install -r requirements.txt
 ```bash
 streamlit run app.py
 ```
-Aplikasi terbuka di browser. Langkahnya:
+Aplikasi terbuka di browser. Alurnya tiga langkah, ditandai di bagian atas setiap halaman.
 
-1. **Pilih sumber data** di sidebar.
-   - *Data contoh*: data sintetis warung ayam geprek untuk mencoba aplikasi.
-   - *Unggah CSV*: unggah lima file milik usahamu sendiri (`penjualan_harian.csv`, `menu.csv`, `resep.csv`, `harga_bahan.csv`, `biaya_cabang.csv`). Formatnya sama dengan file di `data/contoh/` dan dijelaskan di `docs/SPESIFIKASI.md` bagian 4.
-2. **Atur asumsi.**
+1. **Masukkan data.** Tekan *Mulai sekarang*, lalu pilih salah satu.
+   - *Pakai data contoh*: data sintetis warung ayam geprek untuk mencoba aplikasi.
+   - *Unggah lima file CSV* milik usahamu sendiri (`penjualan_harian.csv`, `menu.csv`, `resep.csv`, `harga_bahan.csv`, `biaya_cabang.csv`). File bisa diunggah sekaligus atau satu per satu. Formatnya sama dengan file di `data/contoh/` dan dijelaskan di `docs/SPESIFIKASI.md` bagian 4. Setiap kartu file punya tombol *Template* untuk mengunduh contohnya.
+   - Kalau ada file yang belum sesuai, *Lihat laporan pemeriksaan* menunjukkan file mana, kolom mana, dan cara memperbaikinya. Cukup unggah ulang file yang ditandai merah.
+2. **Atur asumsi** di panel atas, lalu tekan *Jalankan simulasi*.
    - *Performa cabang baru*: perkiraan penjualan cabang baru dibanding outlet lama, misalnya 50%–90%.
-   - *Jumlah skenario* dan *jangka waktu* (12, 24, atau 36 bulan).
-3. **Tekan Jalankan Simulasi.**
-4. **Baca hasilnya.**
-   - *Kartu kesimpulan*: **Layak** (peluang balik modal ≥ 70%), **Pikir ulang** (40–70%), atau **Belum layak** (< 40%).
-   - *Empat angka utama*: peluang balik modal, perkiraan bulan balik modal, kas akhir skenario buruk (p5), dan kas akhir skenario tengah (p50).
-   - *Grafik kipas*: rentang kemungkinan kas dari bulan ke bulan. Pita gelap berisi separuh skenario di tengah. Garis putus-putus di Rp0 adalah titik balik modal.
-   - *Histogram kas akhir*: sebaran kas di bulan terakhir.
-5. **Tekan Jalankan uji skenario** (opsional) untuk melihat hasil kalau harga cabai naik 2 kali lipat, penjualan turun 30%, atau biaya bulanan naik 15%.
+   - *Jumlah skenario* (1.000, 5.000, atau 10.000) dan *jangka waktu* (12, 24, atau 36 bulan).
+   - Halaman *Data siap* menampilkan ringkasan data outlet lebih dulu supaya bisa dicek sebelum simulasi.
+3. **Baca kesimpulan.** Hasilnya dibagi empat tab.
+   - *Ringkasan*: kesimpulan **Layak** (peluang balik modal ≥ 70%), **Pikir ulang** (40–70%), atau **Belum layak** (< 40%), perkiraan bulan balik modal, grafik kipas kas per bulan, sebaran kas akhir, dan tabel persentil.
+   - *Uji skenario*: hasil kalau harga cabai naik 2 kali lipat, penjualan turun 30%, atau biaya bulanan naik 15%.
+   - *Faktor berpengaruh*: faktor mana yang paling menentukan peluang balik modal.
+   - *Cara kerja*: rumus dan ambang yang dipakai.
+   - Kalau asumsi diubah setelah simulasi, hasil lama diberi tanda dan tombol *Jalankan ulang* memperbaruinya. *Unduh ringkasan CSV* menyimpan asumsi, hasil, dan kas per bulan.
 
 ## Cara kerja
 Masa depan cabang baru tidak pasti. Karena itu SIGAP tidak menghitung satu perkiraan saja, tapi mencoba **10.000 kemungkinan** (simulasi Monte Carlo).
@@ -46,7 +47,7 @@ Masa depan cabang baru tidak pasti. Karena itu SIGAP tidak menghitung satu perki
 Alur datanya:
 
 1. **Membaca data** (`sigap/data_loader.py`). Kelima CSV dibaca dan dicek: kolom wajib, angka tidak negatif, nama menu dan bahan konsisten. Hasilnya satu objek `DataUsaha`.
-2. **Mengacak penjualan** (`sigap/simulasi.py`). Untuk tiap skenario dan tiap bulan, 30 hari diambil acak dari riwayat penjualan (bootstrap). Hasilnya lalu dikali faktor performa cabang baru, yang diacak sekali per skenario dari rentang di sidebar.
+2. **Mengacak penjualan** (`sigap/simulasi.py`). Untuk tiap skenario dan tiap bulan, 30 hari diambil acak dari riwayat penjualan (bootstrap). Hasilnya lalu dikali faktor performa cabang baru, yang diacak sekali per skenario dari rentang di panel asumsi.
 3. **Mengacak harga bahan.** Tiap bulan simulasi memakai harga dari satu bulan acak dalam 12 bulan terakhir riwayat harga.
 4. **Menghitung laba dan kas.**
    - Laba bulanan = jumlah (porsi × margin per menu) − biaya bulanan.
@@ -55,19 +56,32 @@ Alur datanya:
    - Semua skenario dihitung sekaligus dengan array NumPy, tanpa perulangan per skenario.
 5. **Merangkum** (`sigap/analisis.py`). Hasil 10.000 skenario diringkas jadi peluang balik modal, median bulan balik modal, persentil kas, dan kesimpulan.
 6. **Uji skenario** (`sigap/skenario.py`). Simulasi diulang dengan seed yang sama, tapi satu kondisi dibuat lebih buruk. Perbedaan hasilnya murni karena perubahan itu.
-7. **Menampilkan** (`app.py` dan `sigap/grafik.py`). Streamlit menampilkan angka dan grafik Plotly.
+7. **Menampilkan** (`app.py`, folder `halaman/`, dan `sigap/grafik.py`). Streamlit menampilkan angka dan grafik Plotly. Halaman tidak menghitung sendiri. Semua angka diambil dari modul di folder `sigap/`.
 
 ## Struktur kode
 ```
-app.py                 Tampilan Streamlit (tanpa hitungan)
+app.py                 Pintu masuk: memilih halaman yang tampil (tanpa hitungan)
+halaman/
+  keadaan.py           Data sesi, unggahan, dan tombol jalankan simulasi
+  komponen.py          Potongan tampilan bersama (logo, format angka, latar)
+  panel.py             Panel asumsi di bagian atas
+  pembuka.py           Halaman pembuka dan lembar cara kerja
+  unggah.py            Unggah lima file CSV
+  galat.py             Laporan pemeriksaan file yang belum sesuai
+  data.py              Ringkasan data outlet sebelum simulasi
+  proses.py, spaget.py Animasi saat simulasi berjalan
+  hasil.py             Halaman hasil dan tab Ringkasan
+  uji.py, faktor.py    Tab Uji skenario dan Faktor berpengaruh
+  cara.py, panduan.py  Tab Cara kerja dan halaman panduan
 sigap/
   model.py             Dataclass: Menu, DataUsaha, AsumsiSimulasi, HasilSimulasi, Ringkasan
   data_loader.py       Membaca dan memvalidasi 5 file CSV
   simulasi.py          Mesin Monte Carlo (porsi, harga, laba, kas)
   analisis.py          Statistik hasil dan kesimpulan
   skenario.py          Uji skenario (cabai naik, penjualan turun, biaya naik)
-  grafik.py            Grafik kipas, histogram, format rupiah dan persen
+  grafik.py            Grafik kipas, histogram, penjualan, format rupiah dan persen
 assets/gaya.css        Desain tampilan
+assets/ikon.svg        Ikon tab browser
 data/contoh/           Data sintetis untuk demo
 docs/SPESIFIKASI.md    Spesifikasi teknis lengkap
 tests/                 Tes pytest untuk setiap modul

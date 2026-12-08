@@ -12,7 +12,7 @@ from dataclasses import replace
 import pandas as pd
 
 from sigap.analisis import ringkas
-from sigap.model import AsumsiSimulasi, DataUsaha, Ringkasan
+from sigap.model import AsumsiSimulasi, DataUsaha, HasilSimulasi, Ringkasan
 from sigap.simulasi import jalankan_simulasi
 
 # Besar perubahan tiap skenario. Cukup ubah angka di sini kalau ingin diganti.
@@ -79,3 +79,79 @@ def tabel_perbandingan(hasil: dict[str, Ringkasan]) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(baris)
+
+
+def jalankan_skenario(data: DataUsaha, asumsi: AsumsiSimulasi, nama: str) -> HasilSimulasi:
+    """Jalankan satu skenario uji (seed sama) dan kembalikan hasil mentahnya.
+
+    Dipakai halaman uji skenario untuk menggambar grafik kipas skenario itu.
+    nama "Normal" berarti tanpa perubahan.
+    """
+    if nama == "Normal":
+        return jalankan_simulasi(data, asumsi)
+    return jalankan_simulasi(data, replace(asumsi, **daftar_skenario(data)[nama]))
+
+
+# ---------------------------------------------------------------------------
+# Sensitivitas (bagian 8): faktor mana yang paling menentukan
+# ---------------------------------------------------------------------------
+
+PERUBAHAN_SENSITIVITAS = 0.2     # tiap faktor dinaikkan dan diturunkan 20%
+
+
+def _peluang(data: DataUsaha, asumsi: AsumsiSimulasi) -> float:
+    return ringkas(jalankan_simulasi(data, asumsi)).peluang_balik_modal
+
+
+def sensitivitas(data: DataUsaha, asumsi: AsumsiSimulasi) -> pd.DataFrame:
+    """Naikkan dan turunkan setiap faktor utama 20%, lalu catat peluang balik modal.
+
+    Faktor: penjualan cabang, harga bahan baku, biaya bulanan, dan modal awal.
+    Seed tetap sama, jadi perbedaan peluang murni karena faktor yang diubah.
+    Hasilnya tabel urut dari faktor yang paling berpengaruh (rentang terbesar).
+    """
+    naik, turun = 1 + PERUBAHAN_SENSITIVITAS, 1 - PERUBAHAN_SENSITIVITAS
+    semua_bahan = sorted({bahan for menu in data.menu for bahan in menu.resep_gram})
+
+    def harga(pengali: float) -> dict[str, float]:
+        return {bahan: pengali for bahan in semua_bahan}
+
+    # Nama faktor -> (data dan asumsi saat naik 20%, data dan asumsi saat turun 20%)
+    percobaan = {
+        "Penjualan cabang": (
+            (data, replace(asumsi, pengali_penjualan=naik)),
+            (data, replace(asumsi, pengali_penjualan=turun)),
+        ),
+        "Harga bahan baku": (
+            (data, replace(asumsi, pengali_harga=harga(naik))),
+            (data, replace(asumsi, pengali_harga=harga(turun))),
+        ),
+        "Biaya bulanan": (
+            (data, replace(asumsi, pengali_biaya_bulanan=naik)),
+            (data, replace(asumsi, pengali_biaya_bulanan=turun)),
+        ),
+        "Modal awal": (
+            (replace(data, modal_awal=data.modal_awal * naik), asumsi),
+            (replace(data, modal_awal=data.modal_awal * turun), asumsi),
+        ),
+    }
+
+    baris = []
+    for nama, (saat_naik, saat_turun) in percobaan.items():
+        peluang_naik = _peluang(*saat_naik)
+        peluang_turun = _peluang(*saat_turun)
+        if peluang_turun <= peluang_naik:       # arah buruk = arah yang menurunkan peluang
+            arah_buruk, peluang_buruk, arah_baik, peluang_baik = "turun 20%", peluang_turun, "naik 20%", peluang_naik
+        else:
+            arah_buruk, peluang_buruk, arah_baik, peluang_baik = "naik 20%", peluang_naik, "turun 20%", peluang_turun
+        baris.append(
+            {
+                "Faktor": nama,
+                "Arah buruk": arah_buruk,
+                "Peluang arah buruk": peluang_buruk,
+                "Arah baik": arah_baik,
+                "Peluang arah baik": peluang_baik,
+                "Rentang": peluang_baik - peluang_buruk,
+            }
+        )
+    return pd.DataFrame(baris).sort_values("Rentang", ascending=False, ignore_index=True)
