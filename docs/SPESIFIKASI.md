@@ -3,6 +3,8 @@
 
 Dokumen ini adalah acuan utama pembuatan produk. Kalau ada yang tidak jelas atau ternyata tidak masuk akal saat dikerjakan, ubah dokumen ini dulu (dan kabari tim), baru ubah kodenya.
 
+> **Catatan akhir (10 Desember 2026):** format data (bagian 4) dan model perhitungan (bagian 5) masih sama dengan aplikasi. Struktur kode dan tampilan (bagian 6 dan 7) berubah saat aplikasi dibangun: tampilan dipecah ke folder `halaman/`, uji skenario dan sensitivitas pindah ke `sigap/skenario.py`, dan pengaturan asumsi ada di panel atas, bukan sidebar. Struktur terbaru ada di README.
+
 ---
 
 ## 1. Ringkasan
@@ -20,7 +22,7 @@ SIGAP membantu pemilik usaha kuliner yang sudah punya satu outlet untuk menilai 
 
 ## 2. Batasan dan Prinsip
 
-- **Bahasa:** Python 3.11 atau lebih baru.
+- **Bahasa:** Python 3.10 atau lebih baru.
 - **Library:** hanya yang ada di `requirements.txt` (numpy, pandas, streamlit, plotly, pytest). Jangan menambah library tanpa diskusi.
 - **Kesederhanaan:** kode harus bisa dijelaskan oleh setiap anggota tim (syarat tugas). Kalau ada dua cara, pilih yang lebih mudah dijelaskan.
 - **Komentar dan pesan error** ditulis dalam Bahasa Indonesia. **Nama variabel dan fungsi** juga Bahasa Indonesia (contoh: `harga_jual`, `jalankan_simulasi`).

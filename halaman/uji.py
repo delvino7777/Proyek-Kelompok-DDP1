@@ -19,8 +19,9 @@ KELAS_KESIMPULAN = {"Layak": "sukses", "Pikir ulang": "waspada", "Belum layak": 
 def _keterangan(nama: str, data, n_bulan: int) -> str:
     """Satu kalimat penjelas untuk tiap kejadian."""
     if nama.startswith("Cabai"):
-        bahan = ", ".join(cari_bahan_cabai(data))
-        return f"Harga {esc(bahan)} dua kali lipat selama {n_bulan} bulan."
+        daftar = cari_bahan_cabai(data)
+        bahan = daftar[0] if len(daftar) == 1 else ", ".join(daftar[:-1]) + " dan " + daftar[-1]
+        return f"Harga {esc(bahan)} naik dua kali lipat selama {n_bulan} bulan."
     if nama.startswith("Penjualan"):
         return "Porsi terjual di cabang baru 30% lebih rendah dari perkiraan."
     return "Sewa, gaji, listrik, dan biaya tetap lain naik 15%."

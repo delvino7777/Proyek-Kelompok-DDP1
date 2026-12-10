@@ -4,16 +4,18 @@ Aplikasi Python untuk membantu pemilik usaha kuliner menilai kelayakan membuka c
 
 Proyek Kelompok 4 (RAI_Kelompok4), Dasar-Dasar Pemrograman 1, Semester Gasal 2026/2027.
 
-| Nama | NPM | GitHub |
-|---|---|---|
-| Priyambada Pratama Putra | 2606888313 | Squere01 | Desain produk dan pengalaman pengguna
-| Rafa Alfarizi | 2606748824 | rafaalfa1909 | Survei dan riset pengguna
-| Christian Delvino Budiman | 2606748105 | delvino7777 | Arsitektur dan mesin simulasi
+| Nama | NPM | GitHub | Peran |
+|---|---|---|---|
+| Priyambada Pratama Putra | 2606888313 | Squere01 | Desain produk dan pengalaman pengguna |
+| Rafa Alfarizi | 2606748824 | rafaalfa1909 | Survei dan riset pengguna |
+| Christian Delvino Budiman | 2606748105 | delvino7777 | Arsitektur dan mesin simulasi |
 
 ## Latar belakang
 Usaha mikro, kecil, dan menengah (UMKM) di bidang kuliner sering mengambil keputusan membuka cabang baru berdasarkan intuisi dan pengalaman, bukan perhitungan yang terukur. Padahal membuka cabang membutuhkan modal awal yang besar dan biaya bulanan yang harus ditanggung sebelum cabang itu menghasilkan laba. Risikonya diperberat oleh dua hal yang sulit ditebak: seberapa ramai cabang baru dibanding outlet lama, dan harga bahan baku yang mudah naik turun, misalnya cabai yang harganya bisa melonjak dalam satu bulan dan langsung menggerus margin. Pemilik usaha biasanya hanya mengandalkan satu perkiraan angka, sehingga tidak tahu seberapa besar peluang rugi jika perkiraannya meleset. Karena itu, proyek ini membangun SIGAP (Simulasi Gerai dan Analisis Peluang), aplikasi Python yang memakai simulasi Monte Carlo untuk menguji ribuan kemungkinan kondisi cabang baru berdasarkan data penjualan, resep, dan riwayat harga bahan dari usaha yang sudah berjalan. Dengan cara ini, pemilik usaha mendapat gambaran peluang balik modal dan kondisi kas di skenario terburuk hingga terbaik, sehingga keputusan ekspansi dapat diambil dengan lebih sadar akan risikonya. SIGAP dimaksudkan sebagai alat bantu keputusan, bukan ramalan pasti.
 
 ## Cara instal
+Butuh Python 3.10 atau lebih baru.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -35,7 +37,7 @@ Aplikasi terbuka di browser. Alurnya tiga langkah, ditandai di bagian atas setia
    - *Jumlah skenario* (1.000, 5.000, atau 10.000) dan *jangka waktu* (12, 24, atau 36 bulan).
    - Halaman *Data siap* menampilkan ringkasan data outlet lebih dulu supaya bisa dicek sebelum simulasi.
 3. **Baca kesimpulan.** Hasilnya dibagi empat tab.
-   - *Ringkasan*: kesimpulan **Layak** (peluang balik modal ≥ 70%), **Pikir ulang** (40–70%), atau **Belum layak** (< 40%), perkiraan bulan balik modal, grafik kipas kas per bulan, sebaran kas akhir, dan tabel persentil.
+   - *Ringkasan*: kesimpulan **Layak** (peluang balik modal ≥ 70%), **Pikir ulang** (40% sampai di bawah 70%), atau **Belum layak** (< 40%), perkiraan bulan balik modal, grafik kipas kas per bulan, sebaran kas akhir, dan tabel persentil.
    - *Uji skenario*: hasil kalau harga cabai naik 2 kali lipat, penjualan turun 30%, atau biaya bulanan naik 15%.
    - *Faktor berpengaruh*: faktor mana yang paling menentukan peluang balik modal.
    - *Cara kerja*: rumus dan ambang yang dipakai.
@@ -82,8 +84,11 @@ sigap/
   grafik.py            Grafik kipas, histogram, penjualan, format rupiah dan persen
 assets/gaya.css        Desain tampilan
 assets/ikon.svg        Ikon tab browser
+static/foto/           Foto latar halaman pembuka
+static/logo-umkm/      Logo UMKM peserta riset yang mengizinkan logonya ditampilkan
 data/contoh/           Data sintetis untuk demo
-docs/SPESIFIKASI.md    Spesifikasi teknis lengkap
+cek_tahap2.py          Skrip pembanding hasil simulasi dengan hitungan manual (SPESIFIKASI bagian 5.9)
+docs/SPESIFIKASI.md    Spesifikasi teknis awal (rencana sebelum aplikasi dibangun)
 docs/riset-ux/         Riset UX: keputusan desain dan alasannya (PDF)
 tests/                 Tes pytest untuk setiap modul
 ```
@@ -101,6 +106,10 @@ pytest -q
 - Hasil sangat bergantung pada asumsi performa cabang baru.
 - Belum memperhitungkan pesaing, perbedaan lokasi, musim, inflasi biaya tetap, dan pajak.
 - SIGAP adalah alat bantu keputusan, bukan ramalan pasti.
+
+## Kredit
+- Foto latar di halaman pembuka diambil dari sumber publik di internet, salah satunya Freepik (Image by Freepik). Foto hanya dipakai untuk tugas kuliah, bukan untuk tujuan komersial.
+- Logo UMKM di halaman pembuka dipakai atas izin pemiliknya yang diberikan lewat survei riset SIGAP. Bagian logo yang memuat kontak sudah dihapus.
 
 ## Riset UX
 Alasan di balik keputusan desain SIGAP, persona, peta perjalanan pengguna, dan rencana uji dengan pemilik UMKM ada di [docs/riset-ux/Riset-UX-SIGAP.pdf](docs/riset-ux/Riset-UX-SIGAP.pdf).

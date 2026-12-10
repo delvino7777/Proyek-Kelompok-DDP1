@@ -48,8 +48,8 @@ def _rumus_dan_ambang() -> tuple[str, str]:
     kartu_ambang = (
         '<section class="kartu tinggi-penuh"><h2 class="judul-kecil">Ambang kesimpulan</h2>'
         f'<div class="tabel-bungkus"><table class="tabel"><tbody>{baris_ambang}</tbody></table></div>'
-        '<p class="catatan-grafik">Median dipakai, bukan rata-rata, karena yang dihitung memang nilai tengah '
-        "dari semua skenario.</p></section>"
+        '<p class="catatan-grafik">Median dipakai, bukan rata-rata, karena tidak mudah tertarik oleh '
+        "segelintir skenario yang sangat baik atau sangat buruk.</p></section>"
     )
     return kartu_rumus, kartu_ambang
 
