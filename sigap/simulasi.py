@@ -5,7 +5,6 @@ M = jumlah menu, K = jumlah bahan.
 """
 
 import numpy as np
-import pandas as pd
 
 from sigap.data_loader import BULAN_HARGA_DIPAKAI
 from sigap.model import AsumsiSimulasi, DataUsaha, HasilSimulasi

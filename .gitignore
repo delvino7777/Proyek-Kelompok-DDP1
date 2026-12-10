@@ -18,8 +18,3 @@ env/
 
 # Data asli dari wawancara (jangan dipublikasikan tanpa izin pemilik usaha)
 data/asli/
-__pycache__/
-.pytest_cache/
-venv/
-.venv/
-data/asli/
