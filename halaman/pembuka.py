@@ -3,7 +3,27 @@
 import streamlit as st
 
 from halaman.keadaan import pindah
-from halaman.komponen import LOGO, latar, tampil
+from halaman.komponen import FOLDER_LOGO_UMKM, LOGO, esc, latar, tampil
+
+# UMKM kuliner yang mengisi survei riset SIGAP dan mengizinkan nama serta logonya ditampilkan.
+# (nama usaha, file di static/logo-umkm/). Bagian logo yang memuat nomor HP atau akun
+# media sosial sudah dipotong atau ditutup, supaya kontak pemilik tidak ikut tampil.
+UMKM_MITRA = [
+    ("Amoria Bakery", "amoria-bakery.png"),
+    ("Ayam Betutu Ibu Nia", "ayam-betutu-ibu-nia.png"),
+    ("Baka Coffe dan Baka Restaurant", "baka.png"),
+    ("Dapo Maklong", "dapo-maklong.png"),
+    ("HUMI", "humi.png"),
+    ("Ichzka's Project", "ichzka-s-project.png"),
+    ("iQAaL Food", "iqaal-food.png"),
+    ("Keripik Singkong Maharani", "keripik-singkong-maharani.png"),
+    ("mood dessert", "mood-dessert.png"),
+    ("Roti Nostalgia", "roti-nostalgia.png"),
+    ("Rulita Kitchen", "rulita-kitchen.png"),
+    ("ThingKue", "thingkue.png"),
+    ("Triyaza's Home", "triyaza-s-home.png"),
+    ("Zakia Crispy Chips", "zakia-crispy-chips.png"),
+]
 
 TIGA_LANGKAH = [
     (
@@ -48,6 +68,31 @@ def _lembar_cara_kerja() -> None:
             st.rerun()
 
 
+def _strip_mitra() -> None:
+    """Pita logo UMKM peserta riset yang bergerak pelan di bawah halaman pembuka.
+
+    Daftar logo ditulis dua kali berturut-turut. Animasi CSS menggeser pita sejauh
+    setengah panjangnya lalu mengulang, jadi gerakannya terlihat tidak pernah putus.
+    Salinan kedua diberi aria-hidden supaya pembaca layar tidak membacanya dua kali.
+    """
+    ada = [(nama, berkas) for nama, berkas in UMKM_MITRA if (FOLDER_LOGO_UMKM / berkas).exists()]
+    if not ada:
+        return
+    ubin = "".join(
+        f'<li class="logo-ubin"><img src="app/static/logo-umkm/{esc(berkas)}" alt="{esc(nama)}" '
+        f'title="{esc(nama)}" loading="lazy"></li>'
+        for nama, berkas in ada
+    )
+    tampil(
+        '<section class="mitra" aria-label="UMKM yang berpartisipasi dalam riset SIGAP">'
+        '<p class="mitra-judul"><i></i>UMKM yang berpartisipasi dalam riset SIGAP</p>'
+        '<div class="mitra-pita"><div class="mitra-jalur">'
+        f'<ul class="mitra-grup">{ubin}</ul>'
+        f'<ul class="mitra-grup" aria-hidden="true">{ubin}</ul>'
+        "</div></div></section>"
+    )
+
+
 def tampilkan() -> None:
     latar(foto=True)
     tampil(f'<header class="bilah-e1"><span class="logo-sigap">{LOGO}</span></header>')
@@ -69,3 +114,4 @@ def tampilkan() -> None:
             "tersedia di langkah berikutnya.</p>"
         )
     tampil('<p class="pembuka-kaki">SIGAP adalah alat bantu keputusan, bukan ramalan pasti.</p>')
+    _strip_mitra()

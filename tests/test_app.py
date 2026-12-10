@@ -51,6 +51,22 @@ def test_halaman_pembuka_tampil_tanpa_error():
     assert "Ukur kelayakan cabang baru" in _teks_halaman(at)
 
 
+def test_pembuka_menampilkan_logo_umkm_peserta_riset():
+    from halaman.pembuka import UMKM_MITRA
+
+    # Setiap logo di daftar benar-benar ada filenya.
+    for _, berkas in UMKM_MITRA:
+        assert (AKAR / "static" / "logo-umkm" / berkas).exists(), berkas
+
+    teks = _teks_halaman(_buka())
+    assert "UMKM yang berpartisipasi dalam riset SIGAP" in teks
+    for nama, berkas in UMKM_MITRA:
+        assert f"app/static/logo-umkm/{berkas}" in teks
+    # Pita ditulis dua kali supaya geraknya tidak putus; salinan kedua disembunyikan dari pembaca layar.
+    assert teks.count('class="mitra-grup"') == 2
+    assert 'class="mitra-grup" aria-hidden="true"' in teks
+
+
 def test_alur_data_contoh_sampai_hasil():
     at = _sampai_halaman_data(_buka())
     assert not at.exception

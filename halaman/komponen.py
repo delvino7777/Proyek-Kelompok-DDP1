@@ -16,6 +16,7 @@ from sigap.analisis import format_bulan
 FOLDER_PROYEK = Path(__file__).parent.parent
 FILE_GAYA = FOLDER_PROYEK / "assets" / "gaya.css"
 FOLDER_FOTO = FOLDER_PROYEK / "static" / "foto"
+FOLDER_LOGO_UMKM = FOLDER_PROYEK / "static" / "logo-umkm"
 
 
 def esc(teks) -> str:
