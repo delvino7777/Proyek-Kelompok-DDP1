@@ -4,6 +4,8 @@ Aplikasi Python untuk membantu pemilik usaha kuliner menilai kelayakan membuka c
 
 Proyek Kelompok 4 (RAI_Kelompok4), Dasar-Dasar Pemrograman 1, Semester Gasal 2026/2027.
 
+**Video demo:** [youtu.be/4BFCowNSSfQ](https://youtu.be/4BFCowNSSfQ)
+
 | Nama | NPM | GitHub | Peran |
 |---|---|---|---|
 | Priyambada Pratama Putra | 2606888313 | Squere01 | Desain produk dan pengalaman pengguna |
