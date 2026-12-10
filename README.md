@@ -84,6 +84,7 @@ assets/gaya.css        Desain tampilan
 assets/ikon.svg        Ikon tab browser
 data/contoh/           Data sintetis untuk demo
 docs/SPESIFIKASI.md    Spesifikasi teknis lengkap
+docs/riset-ux/         Riset UX: keputusan desain dan alasannya (PDF)
 tests/                 Tes pytest untuk setiap modul
 ```
 
@@ -100,6 +101,9 @@ pytest -q
 - Hasil sangat bergantung pada asumsi performa cabang baru.
 - Belum memperhitungkan pesaing, perbedaan lokasi, musim, inflasi biaya tetap, dan pajak.
 - SIGAP adalah alat bantu keputusan, bukan ramalan pasti.
+
+## Riset UX
+Alasan di balik keputusan desain SIGAP, persona, peta perjalanan pengguna, dan rencana uji dengan pemilik UMKM ada di [docs/riset-ux/Riset-UX-SIGAP.pdf](docs/riset-ux/Riset-UX-SIGAP.pdf).
 
 ## Dokumentasi AI
 Lihat [PROMPTING.md](PROMPTING.md).
